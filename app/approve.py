@@ -7,6 +7,7 @@ Nothing reaches Meko's memory until you decide. Running the agents costs about $
 import json
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,9 +39,23 @@ def decision_trace(datapack_id, conv, message_id):
     return r.json().get("data", {}).get("decision_trace") if r.status_code == 200 else {"status": r.status_code, "body": r.text[:300]}
 
 
-# Sidebar: which datapack the desk works in. Eval datapacks hold the fixes learned during that evaluation.
-datapacks = {f"{r['datapack_id']} (from {r['run_id']})": r["datapack_id"] for r in
-             store.query("SELECT run_id, datapack_id FROM runs WHERE arm = 'full' AND datapack_id IS NOT NULL ORDER BY started_at DESC")}
+@st.cache_data(ttl=600, show_spinner=False)
+def meko_datapacks():
+    """id -> name of the datapacks that still exist in Meko, so deleted ones stay out of the picker."""
+    packs = Meko(agent_id="approval_page", datapack_id=None).call("datapack_list", conversation_id=uuid.uuid4().hex)
+    return {p["datapack_id"]: p["datapack_name"] for p in packs}
+
+
+# Sidebar: which datapack the desk works in. Eval datapacks hold the fixes learned during that evaluation. The one with
+# the most fixes agents can still recall comes first: a promoted fix leaves recall (docs/architecture.md, section 8).
+names = meko_datapacks()
+packs = sorted((r for r in store.query("""SELECT r.datapack_id, MAX(r.started_at) AS last_run, COUNT(f.fix_id) AS fixes,
+                                          COALESCE(SUM(f.promoted), 0) AS promoted
+                                          FROM runs r LEFT JOIN fixes f ON f.run_id = r.run_id
+                                          WHERE r.arm = 'full' AND r.datapack_id IS NOT NULL GROUP BY r.datapack_id""")
+                if r["datapack_id"] in names), key=lambda r: (r["fixes"] - r["promoted"], r["last_run"]), reverse=True)
+datapacks = {f"{names[r['datapack_id']]}: {r['fixes'] - r['promoted']} fixes agents can recall"
+             + (f", {r['promoted']} promoted" if r["promoted"] else ""): r["datapack_id"] for r in packs}
 with st.sidebar:
     st.header("Desk")
     if not datapacks:
@@ -48,7 +63,7 @@ with st.sidebar:
         st.stop()
     datapack_id = datapacks[st.selectbox("Datapack", list(datapacks))]
     st.caption("A live session learns fixes as LIVE…-ids next to the evaluation's FIX-ids.")
-    learned = store.query("SELECT f.fix_id, f.learned_by, f.times_reused FROM fixes f JOIN runs r ON r.run_id = f.run_id "
+    learned = store.query("SELECT f.fix_id, f.learned_by, f.times_reused, f.promoted FROM fixes f JOIN runs r ON r.run_id = f.run_id "
                           "WHERE r.datapack_id = ? ORDER BY f.fix_id", (datapack_id,))
     st.subheader(f"Known fixes ({len(learned)})")
     st.dataframe(learned, hide_index=True, width="stretch")
