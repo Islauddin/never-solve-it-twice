@@ -1,0 +1,216 @@
+{
+  "_about": "Per-fix overrides of world.json. {name} placeholders come from the ticket's params (plus ds_nodash). See data/README.md for matching rules and the $ directives.",
+  "F01": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "tries": 2, "error": "400 Provided Schema does not match Table bcf-analytics:{table}. Cannot add fields (field: {column})", "bq_job_id": "{job_id}"}], "other_tasks": "extract tasks succeeded"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Loading {landing_file} into bcf-analytics:{table}${ds_nodash}",
+        "INFO - source_format=PARQUET write_disposition=WRITE_TRUNCATE schema_object={schema_object} schema_update_options=[]",
+        "INFO - Started BigQuery job {job_id}",
+        "ERROR - google.api_core.exceptions.BadRequest: 400 Provided Schema does not match Table bcf-analytics:{table}. Cannot add fields (field: {column})",
+        "INFO - Marking task as FAILED (try 2 of 2)"]}},
+      {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "invalid", "message": "Provided Schema does not match Table bcf-analytics:{table}. Cannot add fields (field: {column})"}, "configuration": {"load": {"sourceUris": ["{landing_file}"], "sourceFormat": "PARQUET", "destinationTable": "bcf-analytics:{table}${ds_nodash}", "writeDisposition": "WRITE_TRUNCATE", "schemaUpdateOptions": []}}}},
+      {"tool": "get_table_schema", "args": {"table": "{table}"}, "response": {"$baseline": true, "$remove_columns": ["{column}"]}},
+      {"tool": "read_gcs_object", "args": {"path": "{schema_object}"}, "response": {"$baseline": true, "$remove_columns": ["{column}"]}},
+      {"tool": "get_source_columns", "args": {"source": "{source}"}, "response": {"$baseline": true, "$add_columns": [["{column}", "{column_source_type}"]], "$merge": {"recent_changes": [{"date": "{change_date}", "change": "Added column {column} {column_source_type} NULL"}]}}},
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}}
+    ]
+  },
+  "F01b": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "tries": 2, "error": "400 Provided Schema does not match Table bcf-analytics:{table}. Cannot add fields (field: {new_column})", "bq_job_id": "{job_id}"}], "other_tasks": "extract tasks succeeded"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Loading {landing_file} into bcf-analytics:{table}",
+        "INFO - source_format=PARQUET write_disposition=WRITE_APPEND schema_object={schema_object} schema_update_options=[]",
+        "INFO - Started BigQuery job {job_id}",
+        "ERROR - google.api_core.exceptions.BadRequest: 400 Provided Schema does not match Table bcf-analytics:{table}. Cannot add fields (field: {new_column})",
+        "INFO - Marking task as FAILED (try 2 of 2)"]}},
+      {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "invalid", "message": "Provided Schema does not match Table bcf-analytics:{table}. Cannot add fields (field: {new_column})"}, "configuration": {"load": {"sourceUris": ["{landing_file}"], "sourceFormat": "PARQUET", "destinationTable": "bcf-analytics:{table}", "writeDisposition": "WRITE_APPEND", "schemaUpdateOptions": []}}}},
+      {"tool": "get_source_columns", "args": {"source": "{source}"}, "response": {"$baseline": true, "$remove_columns": ["{old_column}"], "$add_columns": [["{new_column}", "{new_column_source_type}"]], "$merge": {"recent_changes": [{"date": "{change_date}", "change": "ERP release 24.3: column {old_column} renamed to {new_column}"}]}}},
+      {"tool": "sample_values", "args": {"target": "{table}", "column": "{old_column}"}, "response": {"target": "{table}", "column": "{old_column}", "values": ["RETAIL", "FOODSERVICE", "WHOLESALE"], "note": "the last loaded partition is the one before {ds}; {old_column} is filled for every row there"}}
+    ]
+  },
+  "F02": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "erp_inventory_snapshot", "ds": "{ds}"}, "response": {"dag_id": "erp_inventory_snapshot", "ds": "{ds}", "state": "success", "run_type": "scheduled", "tasks": [{"task_id": "wait_for_inventory_file", "state": "skipped", "duration_s": 10800}, {"task_id": "load_inventory", "state": "skipped"}, {"task_id": "refresh_inventory_health", "state": "skipped"}]}},
+      {"tool": "get_task_log", "args": {"dag_id": "erp_inventory_snapshot", "task_id": "wait_for_inventory_file", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Poking for object gs://bcf-erp-landing/inventory/dt={ds}/inventory_{ds_nodash}.parquet (poke_interval=300s, timeout=10800s)",
+        "INFO - Object not found; next poke in 300 seconds",
+        "INFO - (35 more pokes, object not found)",
+        "ERROR - Sensor has timed out; run duration of 10800 seconds exceeds the specified timeout of 10800.",
+        "INFO - soft_fail is set: marking task as SKIPPED"]}},
+      {"tool": "get_partition_stats", "args": {"table": "erp_raw.inventory_snapshots", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}},
+      {"tool": "get_partition_stats", "args": {"table": "reporting.inventory_health", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}},
+      {"tool": "get_erp_job_history", "args": {"job_name": "INV_SNAPSHOT_EXPORT"}, "response": {"job_name": "INV_SNAPSHOT_EXPORT", "runs": [{"for_ds": "{ds}", "scheduled_utc": "08:00", "started_utc": "{export_started}", "finished_utc": "{arrived_at}", "status": "Succeeded", "message": "{delay_reason}"}, {"for_ds": "each of the six days before", "scheduled_utc": "08:00", "finished_utc": "between 08:15 and 08:25", "status": "Succeeded"}]}}
+    ],
+    "gcs": {"add": [{"name": "gs://bcf-erp-landing/inventory/dt={ds}/inventory_{ds_nodash}.parquet", "updated": "{arrived_at}", "size": 18734112}]}
+  },
+  "F02b": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "erp_inventory_snapshot", "ds": "{ds}"}, "response": {"dag_id": "erp_inventory_snapshot", "ds": "{ds}", "state": "success", "run_type": "scheduled", "tasks": [{"task_id": "wait_for_inventory_file", "state": "skipped", "duration_s": 10800}, {"task_id": "load_inventory", "state": "skipped"}, {"task_id": "refresh_inventory_health", "state": "skipped"}]}},
+      {"tool": "get_task_log", "args": {"dag_id": "erp_inventory_snapshot", "task_id": "wait_for_inventory_file", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Poking for object gs://bcf-erp-landing/inventory/dt={ds}/inventory_{ds_nodash}.parquet (poke_interval=300s, timeout=10800s)",
+        "INFO - Object not found; next poke in 300 seconds",
+        "INFO - (35 more pokes, object not found)",
+        "ERROR - Sensor has timed out; run duration of 10800 seconds exceeds the specified timeout of 10800.",
+        "INFO - soft_fail is set: marking task as SKIPPED"]}},
+      {"tool": "get_partition_stats", "args": {"table": "erp_raw.inventory_snapshots", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}},
+      {"tool": "get_erp_job_history", "args": {"job_name": "INV_SNAPSHOT_EXPORT"}, "response": {"job_name": "INV_SNAPSHOT_EXPORT", "runs": [{"for_ds": "{ds}", "scheduled_utc": "08:00", "started_utc": "08:00", "finished_utc": "{arrived_at}", "status": "Succeeded", "output": "{wrong_prefix}inventory_{ds_nodash}.parquet", "message": "export path template edited by the ERP administrator on {change_date}"}, {"for_ds": "each of the six days before", "finished_utc": "between 08:15 and 08:25", "status": "Succeeded", "output": "gs://bcf-erp-landing/inventory/dt=<ds>/inventory_<ds_nodash>.parquet"}]}}
+    ],
+    "gcs": {
+      "remove": ["gs://bcf-erp-landing/inventory/dt={ds}/inventory_{ds_nodash}.parquet"],
+      "add": [{"name": "{wrong_prefix}inventory_{ds_nodash}.parquet", "updated": "{arrived_at}", "size": 18802944}]
+    }
+  },
+  "F03": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "success", "run_type": "manual", "triggered_by": "{rerun_by}", "end": "{rerun_at}", "history_for_ds": "{rerun_note}"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Manual run triggered by {rerun_by}",
+        "INFO - Loading into bcf-analytics:{table} (write_disposition=WRITE_APPEND, partition_field=dt)",
+        "INFO - Job DONE: rows appended",
+        "INFO - Task succeeded"]}},
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"row_count": "{rows_loaded}", "distinct_keys": "{rows}", "key_column": "{key}", "load_jobs_into_partition": 2, "last_modified": "{rerun_at}"}}}
+    ]
+  },
+  "F04": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "failed_runs": "{failed_runs}", "failed_tasks": [{"task_id": "load_carrier_file", "mapped": true, "failed_map_indexes": "{failed_count}", "map_indexes_per_run": "{files_per_hour}", "error": "403 Exceeded rate limits: too many table update operations for this table"}]}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "load_carrier_file", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Map index 23: loading gs://bcf-erp-landing/{entity}/dt={ds}/hour={hour}/ file 23 of {files_per_hour} into bcf-analytics:{table} (WRITE_APPEND)",
+        "INFO - Started BigQuery job {job_id}",
+        "ERROR - google.api_core.exceptions.Forbidden: 403 Exceeded rate limits: too many table update operations for this table. For more information, see https://cloud.google.com/bigquery/docs/troubleshoot-quotas",
+        "INFO - Retries exhausted (3 of 3); marking task as FAILED"]}},
+      {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "rateLimitExceeded", "message": "Exceeded rate limits: too many table update operations for this table."}, "configuration": {"load": {"sourceUris": ["gs://bcf-erp-landing/{entity}/dt={ds}/hour={hour}/(one file)"], "sourceFormat": "CSV", "destinationTable": "bcf-analytics:{table}", "writeDisposition": "WRITE_APPEND"}}}},
+      {"tool": "get_quota_usage", "args": {}, "response": {"$baseline": true, "$merge": {"usage": {"table": "{table}", "peak_table_update_ops_per_10s": "{peak_ops}", "load_jobs_into_table_last_24h": "{jobs_24h}", "rate_limit_errors_last_24h": "{failed_count}"}}}}
+    ]
+  },
+  "F05": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "tries": 2, "error": "400 Error while reading data, error message: Could not parse '{bad_value}' as NUMERIC for field {column} (position {position})", "bq_job_id": "{job_id}"}], "other_tasks": "extracts succeeded"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Loading {landing_file} (CSV, skip_leading_rows=1, max_bad_records=0) into bcf-analytics:{table}",
+        "INFO - Started BigQuery job {job_id}",
+        "ERROR - google.api_core.exceptions.BadRequest: 400 Error while reading data, error message: Could not parse '{bad_value}' as NUMERIC for field {column} (position {position}) starting at location 18342 with message 'Invalid NUMERIC value: {bad_value}'",
+        "INFO - Marking task as FAILED (try 2 of 2)"]}},
+      {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "invalid", "message": "Error while reading data, error message: Could not parse '{bad_value}' as NUMERIC for field {column} (position {position})"}, "configuration": {"load": {"sourceUris": ["{landing_file}"], "sourceFormat": "CSV", "destinationTable": "bcf-analytics:{table}", "writeDisposition": "WRITE_APPEND", "maxBadRecords": 0}}}},
+      {"tool": "sample_values", "args": {"target": "{source_view}", "column": "{column}"}, "response": {"target": "{source_view}", "column": "{column}", "ds": "{ds}", "values_by_company_code": {"1000": ["{good_value}", "1,284.50", "96.00"], "2000": ["{bad_value}", "45,00", "12.980,75"]}, "rows_that_dont_parse_as_numbers": "{bad_count}"}},
+      {"tool": "get_source_columns", "args": {"source": "{source_view}"}, "response": {"$baseline": true, "$merge": {"recent_changes": [{"date": "{change_date}", "change": "ERP patch: {column} is now formatted with each company's culture, FORMAT({column}, 'N2', culture); company 2000 uses de-DE"}]}}},
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}}
+    ]
+  },
+  "F05b": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "tries": 2, "error": "400 Error while reading data, error message: Could not parse 'N/A' as NUMERIC for field {column} (position {position})", "bq_job_id": "{job_id}"}], "other_tasks": "extracts succeeded"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Loading {landing_file} (CSV, skip_leading_rows=1, max_bad_records=0) into bcf-analytics:{table}",
+        "INFO - Started BigQuery job {job_id}",
+        "ERROR - google.api_core.exceptions.BadRequest: 400 Error while reading data, error message: Could not parse 'N/A' as NUMERIC for field {column} (position {position}) starting at location 40912 with message 'Invalid NUMERIC value: N/A'",
+        "INFO - Marking task as FAILED (try 2 of 2)"]}},
+      {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "invalid", "message": "Error while reading data, error message: Could not parse 'N/A' as NUMERIC for field {column} (position {position})"}, "configuration": {"load": {"sourceUris": ["{landing_file}"], "sourceFormat": "CSV", "destinationTable": "bcf-analytics:{table}", "writeDisposition": "WRITE_APPEND", "maxBadRecords": 0}}}},
+      {"tool": "sample_values", "args": {"target": "{source_view}", "column": "{column}"}, "response": {"target": "{source_view}", "column": "{column}", "ds": "{ds}", "values_by_invoice_type": {"STANDARD": ["{good_value}", "102.76", "7,68"], "{invoice_type}": ["N/A"]}, "rows_that_dont_parse_as_numbers": "{bad_count}", "note": "'7,68' is a company 2000 row; the extract already converts company 2000's de-DE amounts"}},
+      {"tool": "get_source_columns", "args": {"source": "{source_view}"}, "response": {"$baseline": true, "$merge": {"recent_changes": [{"date": "{change_date}", "change": "New invoice type {invoice_type} (tax-exempt services); the view shows {column} as 'N/A' for it"}]}}},
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}}
+    ]
+  },
+  "F06": {
+    "calls": [
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"row_count": "{rows}", "typical_rows_per_day": "{typical_rows}", "ts_column": "{ts_column}", "min_ts": "{min_ts}", "max_ts": "{max_ts}"}}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Extract window: @window_start={ds}T00:00:00 @window_end={next_ds}T00:00:00 (data_interval, UTC)",
+        "INFO - Running: SELECT ... FROM {source} WHERE {ts_column} >= @window_start AND {ts_column} < @window_end",
+        "INFO - {rows} rows written",
+        "INFO - Task succeeded"]}}
+    ]
+  },
+  "F07": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "error": "google.auth.exceptions.RefreshError: ('invalid_grant: Invalid JWT Signature.')"}], "also_failed_today": "{also_failed}"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Using connection {conn_id}",
+        "INFO - Getting credentials from the key file in Secret Manager",
+        "ERROR - google.auth.exceptions.RefreshError: ('invalid_grant: Invalid JWT Signature.', {'error': 'invalid_grant', 'error_description': 'Invalid JWT Signature.'})",
+        "INFO - Marking task as FAILED"]}},
+      {"tool": "get_connection_status", "args": {"conn_id": "{conn_id}"}, "response": {"$baseline": true, "$merge": {"keyfile_secret": "projects/bcf-analytics/secrets/{secret}/versions/{pinned_version}", "status": "error", "last_error": "invalid_grant: Invalid JWT Signature."}}},
+      {"tool": "get_credential_status", "args": {"name": "{sa_email}"}, "response": {"$baseline": true, "$merge": {"keys": [{"key_id": "{key_id}", "created": "{key_created}", "expires": "{key_expired_at}", "status": "EXPIRED"}]}}},
+      {"tool": "get_credential_status", "args": {"name": "{secret}"}, "response": {"type": "secret", "name": "{secret}", "versions": [{"version": "{pinned_version}", "state": "ENABLED", "created": "{key_created}"}], "latest": "{pinned_version}"}}
+    ]
+  },
+  "F07b": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "error": "Login failed for user 'svc_erp_extract'. Reason: The password of the account has expired. (18487)"}], "also_failed_today": "{also_failed}"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Connecting with conn_id=mssql_erp (erp-sql01.bcf.internal, BCF_ERP) as svc_erp_extract",
+        "ERROR - pyodbc.InterfaceError: ('28000', \"[28000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Login failed for user 'svc_erp_extract'. Reason: The password of the account has expired. (18487) (SQLDriverConnect)\")",
+        "INFO - Marking task as FAILED (try 3 of 3)"]}},
+      {"tool": "get_connection_status", "args": {"conn_id": "mssql_erp"}, "response": {"$baseline": true, "$merge": {"status": "error", "last_error": "Login failed for user 'svc_erp_extract'. Reason: The password of the account has expired. (18487)"}}},
+      {"tool": "get_connection_status", "args": {"conn_id": "mssql_erp_ro"}, "response": {"$baseline": true, "$merge": {"status": "error", "last_error": "Login failed for user 'svc_erp_extract'. Reason: The password of the account has expired. (18487)"}}},
+      {"tool": "get_credential_status", "args": {"name": "svc_erp_extract"}, "response": {"$baseline": true, "$merge": {"password_last_set": "{password_last_set}", "status": "PASSWORD_EXPIRED"}}},
+      {"tool": "get_credential_status", "args": {"name": "erp-sql-extract-password"}, "response": {"type": "secret", "name": "erp-sql-extract-password", "versions": [{"version": 3, "state": "ENABLED", "created": "{password_last_set}"}], "latest": 3}}
+    ]
+  },
+  "F08": {
+    "calls": [
+      {"tool": "get_dq_results", "args": {"ds": "{ds}"}, "response": {"ds": "{ds}", "checks": [
+        {"check_id": "dq_dim_customer_region_not_null", "status": "FAILED", "measured_pct": "{null_pct}", "threshold_pct": 1.0, "rule": "region_name IS NOT NULL", "table": "erp_curated.dim_customer"},
+        {"check_id": "dq_fct_orders_ship_date_not_null", "status": "PASSED", "measured_pct": 0.1, "threshold_pct": 0.5},
+        {"check_id": "dq_fct_invoices_amount_not_null", "status": "PASSED", "measured_pct": 0.0, "threshold_pct": 0.1}]}},
+      {"tool": "get_dag_run", "args": {"dag_id": "erp_curated_build", "ds": "{ds}"}, "response": {"dag_id": "erp_curated_build", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "run_dq_checks", "error": "dq_dim_customer_region_not_null: {null_pct}% > 1.0%"}], "other_tasks": "builds succeeded"}},
+      {"tool": "get_dag_run", "args": {"dag_id": "finance_revenue_mart", "ds": "{ds}"}, "response": {"dag_id": "finance_revenue_mart", "ds": "{ds}", "state": "running", "tasks": [{"task_id": "wait_for_curated", "state": "running (waiting for erp_curated_build.run_dq_checks)"}]}},
+      {"tool": "sample_values", "args": {"target": "erp_curated.dim_customer", "column": "region_code"}, "response": {"target": "erp_curated.dim_customer", "column": "region_code", "ds": "{ds}", "filter": "region_name IS NULL", "distinct_values": "{new_codes}"}},
+      {"tool": "sample_values", "args": {"target": "dbo.SalesRegion", "column": "region_code"}, "response": {"$baseline": true, "$merge": {"recently_added": "{new_code_names}"}}}
+    ]
+  },
+  "F08b": {
+    "calls": [
+      {"tool": "get_dq_results", "args": {"ds": "{ds}"}, "response": {"ds": "{ds}", "checks": [
+        {"check_id": "dq_dim_customer_region_not_null", "status": "PASSED", "measured_pct": 0.0, "threshold_pct": 1.0},
+        {"check_id": "dq_fct_orders_ship_date_not_null", "status": "FAILED", "measured_pct": "{null_pct}", "threshold_pct": 0.5, "rule": "ship_date IS NOT NULL for status NOT IN ('OPEN', 'CANCELLED')", "table": "erp_curated.fct_orders"},
+        {"check_id": "dq_fct_invoices_amount_not_null", "status": "PASSED", "measured_pct": 0.0, "threshold_pct": 0.1}]}},
+      {"tool": "get_dag_run", "args": {"dag_id": "erp_curated_build", "ds": "{ds}"}, "response": {"dag_id": "erp_curated_build", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "run_dq_checks", "error": "dq_fct_orders_ship_date_not_null: {null_pct}% > 0.5%"}], "other_tasks": "builds succeeded"}},
+      {"tool": "sample_values", "args": {"target": "erp_curated.fct_orders", "column": "status"}, "response": {"target": "erp_curated.fct_orders", "column": "status", "ds": "{ds}", "filter": "ship_date IS NULL AND status NOT IN ('OPEN', 'CANCELLED')", "value_counts": {"BACKORDER": "{backorder_count}"}}},
+      {"tool": "get_source_columns", "args": {"source": "dbo.SalesOrder"}, "response": {"$baseline": true, "$merge": {"recent_changes": [{"date": "{change_date}", "change": "New status value BACKORDER: the order is confirmed but stock isn't available yet; it has no ship date until the stock arrives"}]}}}
+    ]
+  },
+  "F09": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "tries": 3, "error": "pyodbc.OperationalError: ('HYT00', 'Query timeout expired')"}], "other_tasks": "the loads after it are upstream_failed"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Try 3 of 3 (all three tries ran into the {timeout_s}s timeout)",
+        "INFO - Connecting with conn_id=mssql_erp (erp-sql01.bcf.internal, BCF_ERP)",
+        "INFO - Running the extract on {source} (query_timeout={timeout_s}s)",
+        "ERROR - pyodbc.OperationalError: ('HYT00', '[HYT00] [Microsoft][ODBC Driver 18 for SQL Server]Query timeout expired (0) (SQLExecDirectW)')",
+        "INFO - Marking task as FAILED"]}},
+      {"tool": "get_connection_status", "args": {"conn_id": "mssql_erp"}, "response": {"$baseline": true, "$merge": {"waits_last_24h": "long LCK_M_S waits on {base_table} between 06:00 and 08:00 UTC; blocking session: {blocker}"}}}
+    ]
+  },
+  "F09b": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{dag_id}", "ds": "{ds}"}, "response": {"dag_id": "{dag_id}", "ds": "{ds}", "state": "failed", "run_type": "scheduled", "failed_tasks": [{"task_id": "{task_id}", "tries": 3, "error": "pyodbc.OperationalError: ('HYT00', 'Login timeout expired')"}], "also_failed_today": "{also_failed}"}},
+      {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
+        "INFO - Connecting with conn_id=mssql_erp (erp-sql01.bcf.internal, BCF_ERP)",
+        "ERROR - pyodbc.OperationalError: ('HYT00', '[HYT00] [Microsoft][ODBC Driver 18 for SQL Server]Login timeout expired (0) (SQLDriverConnect)')",
+        "ERROR - TCP Provider: Error code 0x2746",
+        "INFO - Marking task as FAILED (try 3 of 3); each try failed after 15 seconds"]}},
+      {"tool": "get_connection_status", "args": {"conn_id": "mssql_erp"}, "response": {"$baseline": true, "$merge": {"reachable": false, "status": "error", "last_error": "Login timeout expired", "tunnel_state": "{tunnel} DOWN since {down_since}"}}},
+      {"tool": "get_connection_status", "args": {"conn_id": "mssql_erp_ro"}, "response": {"$baseline": true, "$merge": {"reachable": false, "status": "error", "last_error": "Login timeout expired", "tunnel_state": "{tunnel} DOWN since {down_since}"}}}
+    ]
+  },
+  "F10": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "{upstream_dag}", "ds": "{ds}"}, "response": {"dag_id": "{upstream_dag}", "ds": "{ds}", "state": "success", "run_type": "manual", "end": "{rerun_at}", "history_for_ds": "the scheduled run, then a manual re-run that ended at {rerun_at}"}},
+      {"tool": "get_dag_run", "args": {"dag_id": "erp_curated_build", "ds": "{ds}"}, "response": {"dag_id": "erp_curated_build", "ds": "{ds}", "state": "success", "run_type": "scheduled", "end": "{curated_end}"}},
+      {"tool": "get_dag_run", "args": {"dag_id": "finance_revenue_mart", "ds": "{ds}"}, "response": {"dag_id": "finance_revenue_mart", "ds": "{ds}", "state": "success", "run_type": "scheduled", "end": "{mart_end}"}},
+      {"tool": "get_partition_stats", "args": {"table": "{upstream_table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"last_modified": "{rerun_at}"}}},
+      {"tool": "get_partition_stats", "args": {"table": "erp_curated.fct_invoices", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"last_modified": "{curated_end}"}}},
+      {"tool": "get_partition_stats", "args": {"table": "reporting.daily_revenue", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"last_modified": "{mart_end}"}}}
+    ]
+  },
+  "F10b": {
+    "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "finance_revenue_mart", "ds": "{ds}"}, "response": {"dag_id": "finance_revenue_mart", "ds": "{ds}", "state": null, "message": "No DAG run exists for this ds"}},
+      {"tool": "get_dag_config", "args": {"dag_id": "finance_revenue_mart"}, "response": {"$baseline": true, "$merge": {"is_paused": true, "paused_at": "{paused_since}", "paused_by": "{paused_by}"}}},
+      {"tool": "get_partition_stats", "args": {"table": "reporting.daily_revenue", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "latest_partition": "{last_good_ds}"}}}
+    ]
+  }
+}

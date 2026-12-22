@@ -1,0 +1,185 @@
+{
+  "_about": "Static state of the fictional Bramblecote Foods pipeline. data/fixtures/incidents.json overrides parts of it per ticket. <ds>, <ds_nodash> and <hh> describe per-run values; they are not ticket placeholders.",
+  "company": {
+    "name": "Bramblecote Foods",
+    "company_codes": {"1000": "Bramblecote Foods Inc. (US, en-US)", "2000": "Bramblecote GmbH (Germany, de-DE)"}
+  },
+  "gcp_project": "bcf-analytics",
+  "composer_environment": "bcf-composer-prod",
+  "erp": {
+    "engine": "SQL Server 2019",
+    "database": "BCF_ERP",
+    "primary": "erp-sql01.bcf.internal",
+    "read_only_replica": "erp-sql02, reached through the listener erp-ag-listener.bcf.internal with ApplicationIntent=ReadOnly",
+    "server_time_zone": "America/Chicago (US Central). DATETIME columns hold server local time.",
+    "network_path": "Cloud VPN tunnel vpn-erp-dc1"
+  },
+  "dags": {
+    "erp_orders_daily": {
+      "schedule_utc": "0 6 * * *", "is_paused": false, "catchup": false, "max_active_runs": 1, "owner": "data-platform",
+      "tasks": ["extract_orders", "extract_order_lines", "load_orders", "load_order_lines"],
+      "extract_connection": "mssql_erp", "gcp_connection": "gcp_erp_loader",
+      "task_config": {
+        "extract_orders": {"source": "dbo.SalesOrder", "query": "SELECT *, CAST(order_ts AS DATE) AS order_date FROM dbo.SalesOrder WHERE order_ts >= @window_start AND order_ts < @window_end", "window": "@window_start/@window_end = Airflow data_interval_start/end (UTC)", "query_timeout_s": 1800, "retries": 2, "output": "gs://bcf-erp-landing/orders/dt=<ds>/orders_<ds_nodash>.parquet"},
+        "extract_order_lines": {"source": "dbo.SalesOrderLine", "query": "SELECT l.* FROM dbo.SalesOrderLine l JOIN dbo.SalesOrder o ON o.order_id = l.order_id WHERE o.order_ts >= @window_start AND o.order_ts < @window_end", "window": "same as extract_orders", "query_timeout_s": 1800, "retries": 2, "output": "gs://bcf-erp-landing/order_lines/dt=<ds>/order_lines_<ds_nodash>.parquet"},
+        "load_orders": {"destination": "erp_raw.orders$<ds_nodash>", "source_format": "PARQUET", "schema_object": "gs://bcf-erp-landing/_schemas/orders.json", "write_disposition": "WRITE_TRUNCATE", "schema_update_options": [], "retries": 1},
+        "load_order_lines": {"destination": "erp_raw.order_lines$<ds_nodash>", "source_format": "PARQUET", "schema_object": "gs://bcf-erp-landing/_schemas/order_lines.json", "write_disposition": "WRITE_TRUNCATE", "schema_update_options": [], "retries": 1}
+      }
+    },
+    "erp_customers_daily": {
+      "schedule_utc": "30 6 * * *", "is_paused": false, "catchup": false, "max_active_runs": 1, "owner": "data-platform",
+      "tasks": ["extract_customers", "load_customers"],
+      "extract_connection": "mssql_erp", "gcp_connection": "gcp_erp_loader",
+      "task_config": {
+        "extract_customers": {"source": "dbo.Customer", "query": "SELECT * FROM dbo.Customer", "note": "full snapshot every day", "query_timeout_s": 1800, "retries": 2, "output": "gs://bcf-erp-landing/customers/dt=<ds>/customers_<ds_nodash>.parquet"},
+        "load_customers": {"destination": "erp_raw.customers", "partition_field": "dt", "source_format": "PARQUET", "schema_object": "gs://bcf-erp-landing/_schemas/customers.json", "write_disposition": "WRITE_APPEND", "schema_update_options": [], "retries": 1}
+      }
+    },
+    "erp_invoices_daily": {
+      "schedule_utc": "0 7 * * *", "is_paused": false, "catchup": false, "max_active_runs": 1, "owner": "data-platform",
+      "tasks": ["extract_invoices", "extract_credit_notes", "load_invoices", "load_credit_notes"],
+      "extract_connection": "mssql_erp", "gcp_connection": "gcp_erp_loader",
+      "task_config": {
+        "extract_invoices": {"source": "dbo.v_invoice_export", "query": "SELECT * FROM dbo.v_invoice_export WHERE invoice_ts >= @window_start AND invoice_ts < @window_end", "window": "@window_start/@window_end = Airflow data_interval_start/end (UTC)", "query_timeout_s": 1800, "retries": 2, "output": "gs://bcf-erp-landing/invoices/dt=<ds>/invoices_<ds_nodash>.csv.gz"},
+        "extract_credit_notes": {"source": "dbo.v_credit_note_export", "query": "SELECT * FROM dbo.v_credit_note_export WHERE credit_ts >= @window_start AND credit_ts < @window_end", "window": "same as extract_invoices", "query_timeout_s": 1800, "retries": 2, "output": "gs://bcf-erp-landing/credit_notes/dt=<ds>/credit_notes_<ds_nodash>.csv.gz"},
+        "load_invoices": {"destination": "erp_raw.invoices", "partition_field": "dt", "source_format": "CSV", "skip_leading_rows": 1, "max_bad_records": 0, "schema_object": "gs://bcf-erp-landing/_schemas/invoices.json", "write_disposition": "WRITE_APPEND", "retries": 1},
+        "load_credit_notes": {"destination": "erp_raw.credit_notes", "partition_field": "dt", "source_format": "CSV", "skip_leading_rows": 1, "max_bad_records": 0, "schema_object": "gs://bcf-erp-landing/_schemas/credit_notes.json", "write_disposition": "WRITE_APPEND", "retries": 1}
+      }
+    },
+    "erp_inventory_snapshot": {
+      "schedule_utc": "0 8 * * *", "is_paused": false, "catchup": false, "max_active_runs": 1, "owner": "data-platform",
+      "tasks": ["wait_for_inventory_file", "load_inventory", "refresh_inventory_health"],
+      "gcp_connection": "gcp_erp_loader",
+      "file_producer": "ERP job INV_SNAPSHOT_EXPORT",
+      "task_config": {
+        "wait_for_inventory_file": {"type": "GCSObjectExistenceSensor", "object": "gs://bcf-erp-landing/inventory/dt=<ds>/inventory_<ds_nodash>.parquet", "poke_interval_s": 300, "timeout": "Airflow Variable inventory_sensor_timeout_hours (current value: 3)", "soft_fail": true},
+        "load_inventory": {"destination": "erp_raw.inventory_snapshots$<ds_nodash>", "source_format": "PARQUET", "write_disposition": "WRITE_TRUNCATE"},
+        "refresh_inventory_health": {"builds": "reporting.inventory_health for <ds>"}
+      }
+    },
+    "erp_shipments_hourly": {
+      "schedule_utc": "15 * * * *", "is_paused": false, "catchup": true, "max_active_runs": 8, "owner": "data-platform",
+      "tasks": ["list_carrier_files", "load_carrier_file"],
+      "gcp_connection": "gcp_carrier_ingest",
+      "task_config": {
+        "list_carrier_files": {"lists": "gs://bcf-erp-landing/shipments/dt=<ds>/hour=<hh>/*.csv"},
+        "load_carrier_file": {"mapping": "dynamic task mapping: one task, and one BigQuery load job, per file (usually 35-45 files an hour)", "destination": "erp_raw.shipments", "source_format": "CSV", "write_disposition": "WRITE_APPEND", "retries": 3}
+      }
+    },
+    "carrier_events_hourly": {
+      "schedule_utc": "45 * * * *", "is_paused": false, "catchup": true, "max_active_runs": 6, "owner": "data-platform",
+      "tasks": ["list_carrier_files", "load_carrier_file"],
+      "gcp_connection": "gcp_carrier_ingest",
+      "task_config": {
+        "list_carrier_files": {"lists": "gs://bcf-erp-landing/carrier_events/dt=<ds>/hour=<hh>/*.csv"},
+        "load_carrier_file": {"mapping": "dynamic task mapping: one task, and one BigQuery load job, per file (usually 45-65 files an hour)", "destination": "erp_raw.carrier_events", "source_format": "CSV", "write_disposition": "WRITE_APPEND", "retries": 3}
+      }
+    },
+    "erp_curated_build": {
+      "schedule_utc": "0 9 * * *", "is_paused": false, "catchup": false, "max_active_runs": 1, "owner": "data-platform",
+      "tasks": ["wait_for_orders", "wait_for_customers", "wait_for_invoices", "build_dim_customer", "build_fct_orders", "build_fct_invoices", "run_dq_checks"],
+      "gcp_connection": "gcp_transform",
+      "task_config": {
+        "wait_for_orders": {"type": "ExternalTaskSensor", "waits_for": "the scheduled erp_orders_daily run for <ds>"},
+        "wait_for_customers": {"type": "ExternalTaskSensor", "waits_for": "the scheduled erp_customers_daily run for <ds>"},
+        "wait_for_invoices": {"type": "ExternalTaskSensor", "waits_for": "the scheduled erp_invoices_daily run for <ds>", "timeout_hours": 2, "soft_fail": true, "note": "the builds go ahead without the day's invoices if they are late"},
+        "build_dim_customer": {"sql": "erp_raw.customers LEFT JOIN erp_curated.region_map USING (region_code) -> erp_curated.dim_customer", "region_map": "loaded from seeds/region_map.csv in the repo bcf-data-pipelines on each deploy"},
+        "build_fct_orders": {"sql": "erp_raw.orders + erp_raw.order_lines + erp_raw.shipments -> erp_curated.fct_orders for <ds>"},
+        "build_fct_invoices": {"sql": "erp_raw.invoices + erp_raw.credit_notes -> erp_curated.fct_invoices for <ds>"},
+        "run_dq_checks": {"runs": "the checks listed by get_dq_results; any failure fails the task"}
+      }
+    },
+    "finance_revenue_mart": {
+      "schedule_utc": "0 10 * * *", "is_paused": false, "catchup": false, "max_active_runs": 1, "owner": "finance-analytics",
+      "tasks": ["wait_for_curated", "build_daily_revenue"],
+      "gcp_connection": "gcp_reporting",
+      "task_config": {
+        "wait_for_curated": {"type": "ExternalTaskSensor", "waits_for": "erp_curated_build.run_dq_checks in the scheduled run for <ds>"},
+        "build_daily_revenue": {"sql": "erp_curated.fct_invoices -> reporting.daily_revenue, partition <ds>, WRITE_TRUNCATE"}
+      },
+      "dashboard": "Looker Studio 'Daily Revenue' (data source cache: 12 hours)"
+    }
+  },
+  "tables": {
+    "erp_raw.orders": {"partitioning": "dt (day)", "typical_rows_per_day": 18500, "key": "order_id", "columns": [["order_id", "STRING"], ["customer_id", "STRING"], ["order_ts", "DATETIME"], ["order_date", "DATE"], ["status", "STRING"], ["company_code", "STRING"], ["currency", "STRING"], ["total_amount", "NUMERIC"], ["loyalty_tier", "STRING"], ["promo_code", "STRING"], ["dt", "DATE"]], "samples": {"status": ["OPEN", "SHIPPED", "INVOICED", "CANCELLED", "BACKORDER"], "company_code": ["1000", "2000"], "total_amount": ["129.90", "2450.00", "48.75"]}},
+    "erp_raw.order_lines": {"partitioning": "dt (day)", "typical_rows_per_day": 61200, "key": "order_id + line_no", "columns": [["order_id", "STRING"], ["line_no", "INT64"], ["sku", "STRING"], ["qty", "INT64"], ["unit_price", "NUMERIC"], ["unit_cost", "NUMERIC"], ["bundle_id", "STRING"], ["dt", "DATE"]], "samples": {"unit_price": ["4.9900", "12.5000"], "unit_cost": ["3.1200", "8.0400"]}},
+    "erp_raw.customers": {"partitioning": "dt (day); a full snapshot per day", "typical_rows_per_day": 52310, "key": "customer_id", "columns": [["customer_id", "STRING"], ["name", "STRING"], ["region_code", "STRING"], ["cust_segment", "STRING"], ["preferred_language", "STRING"], ["company_code", "STRING"], ["created_ts", "DATETIME"], ["dt", "DATE"]], "samples": {"cust_segment": ["RETAIL", "FOODSERVICE", "WHOLESALE"], "region_code": ["NE1", "MW2", "DE1"]}},
+    "erp_raw.invoices": {"partitioning": "dt (day)", "typical_rows_per_day": 4200, "key": "invoice_id", "columns": [["invoice_id", "STRING"], ["order_id", "STRING"], ["invoice_ts", "DATETIME"], ["company_code", "STRING"], ["invoice_type", "STRING"], ["net_amount", "NUMERIC"], ["tax_amount", "NUMERIC"], ["currency", "STRING"], ["dt", "DATE"]], "samples": {"net_amount": ["1284.50", "96.00", "15430.20"], "tax_amount": ["102.76", "7.68"], "invoice_type": ["STANDARD"]}},
+    "erp_raw.credit_notes": {"partitioning": "dt (day)", "typical_rows_per_day": 310, "key": "credit_note_id", "columns": [["credit_note_id", "STRING"], ["invoice_id", "STRING"], ["credit_ts", "DATETIME"], ["company_code", "STRING"], ["amount", "NUMERIC"], ["tax_amount", "NUMERIC"], ["currency", "STRING"], ["dt", "DATE"]], "samples": {"amount": ["129.90", "45.00"]}},
+    "erp_raw.inventory_snapshots": {"partitioning": "dt (day)", "typical_rows_per_day": 48000, "key": "warehouse_id + sku", "columns": [["snapshot_date", "DATE"], ["warehouse_id", "STRING"], ["sku", "STRING"], ["on_hand", "INT64"], ["reserved", "INT64"], ["dt", "DATE"]], "samples": {"warehouse_id": ["WH-CHI-01", "WH-ATL-02", "WH-HAM-01"]}},
+    "erp_raw.shipments": {"partitioning": "dt (day)", "typical_rows_per_day": 31200, "key": "shipment_id", "columns": [["shipment_id", "STRING"], ["order_id", "STRING"], ["carrier", "STRING"], ["shipped_ts", "TIMESTAMP"], ["source_file", "STRING"], ["dt", "DATE"], ["hour", "INT64"]], "samples": {"carrier": ["UPS", "FEDEX", "DHL", "XPO"]}},
+    "erp_raw.carrier_events": {"partitioning": "dt (day)", "typical_rows_per_day": 96000, "key": "event_id", "columns": [["event_id", "STRING"], ["shipment_id", "STRING"], ["carrier", "STRING"], ["event_type", "STRING"], ["event_ts", "TIMESTAMP"], ["source_file", "STRING"], ["dt", "DATE"], ["hour", "INT64"]], "samples": {"event_type": ["PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED"]}},
+    "erp_curated.region_map": {"partitioning": "none", "typical_rows_per_day": 22, "key": "region_code", "columns": [["region_code", "STRING"], ["region_name", "STRING"]], "samples": {"region_code": ["NE1", "MA1", "MA2", "SE1", "SE2", "SE3", "SE4", "MW1", "MW2", "MW3", "SW1", "SW2", "MT1", "MT2", "PC1", "PC2", "PC3", "PC4", "CA1", "CA2", "DE1", "DE2"]}},
+    "erp_curated.dim_customer": {"partitioning": "dt (day)", "typical_rows_per_day": 52310, "key": "customer_id", "columns": [["customer_id", "STRING"], ["name", "STRING"], ["region_code", "STRING"], ["region_name", "STRING"], ["segment", "STRING"], ["company_code", "STRING"], ["dt", "DATE"]], "samples": {"region_name": ["North East 1", "Mid-Atlantic 2", "Germany North"]}},
+    "erp_curated.fct_orders": {"partitioning": "order_date (day)", "typical_rows_per_day": 18500, "key": "order_id", "columns": [["order_id", "STRING"], ["order_date", "DATE"], ["customer_id", "STRING"], ["status", "STRING"], ["ship_date", "DATE"], ["total_amount", "NUMERIC"], ["company_code", "STRING"]], "samples": {"status": ["OPEN", "SHIPPED", "INVOICED", "CANCELLED", "BACKORDER"]}},
+    "erp_curated.fct_invoices": {"partitioning": "invoice_date (day)", "typical_rows_per_day": 4500, "key": "invoice_id", "columns": [["invoice_id", "STRING"], ["invoice_date", "DATE"], ["company_code", "STRING"], ["net_amount", "NUMERIC"], ["tax_amount", "NUMERIC"], ["credit_amount", "NUMERIC"]], "samples": {}},
+    "reporting.daily_revenue": {"partitioning": "revenue_date (day)", "typical_rows_per_day": 2, "key": "revenue_date + company_code", "columns": [["revenue_date", "DATE"], ["company_code", "STRING"], ["net_revenue", "NUMERIC"], ["invoice_count", "INT64"], ["refreshed_at", "TIMESTAMP"]], "samples": {"net_revenue": ["961204.18", "143877.52"]}},
+    "reporting.inventory_health": {"partitioning": "snapshot_date (day)", "typical_rows_per_day": 48000, "key": "warehouse_id + sku", "columns": [["snapshot_date", "DATE"], ["warehouse_id", "STRING"], ["sku", "STRING"], ["on_hand", "INT64"], ["days_of_cover", "NUMERIC"], ["refreshed_at", "TIMESTAMP"]], "samples": {}}
+  },
+  "sources": {
+    "dbo.SalesOrder": {"kind": "table", "columns": [["order_id", "NVARCHAR(20)"], ["customer_id", "NVARCHAR(20)"], ["order_ts", "DATETIME"], ["status", "NVARCHAR(20)"], ["company_code", "CHAR(4)"], ["currency", "CHAR(3)"], ["total_amount", "DECIMAL(18,2)"], ["loyalty_tier", "NVARCHAR(20)"], ["promo_code", "NVARCHAR(32)"]], "notes": "order_ts is ERP server local time (America/Chicago)", "recent_changes": []},
+    "dbo.SalesOrderLine": {"kind": "table", "columns": [["order_id", "NVARCHAR(20)"], ["line_no", "INT"], ["sku", "NVARCHAR(30)"], ["qty", "INT"], ["unit_price", "DECIMAL(18,4)"], ["unit_cost", "DECIMAL(18,4)"], ["bundle_id", "NVARCHAR(36)"]], "notes": "about 61,000 rows a day; the largest ERP table", "recent_changes": []},
+    "dbo.Customer": {"kind": "table", "columns": [["customer_id", "NVARCHAR(20)"], ["name", "NVARCHAR(200)"], ["region_code", "NVARCHAR(8)"], ["cust_segment", "NVARCHAR(40)"], ["preferred_language", "NVARCHAR(10)"], ["company_code", "CHAR(4)"], ["created_ts", "DATETIME"]], "notes": "created_ts is ERP server local time", "recent_changes": []},
+    "dbo.InvoiceHeader": {"kind": "table", "columns": [["invoice_id", "NVARCHAR(20)"], ["order_id", "NVARCHAR(20)"], ["invoice_ts", "DATETIME"], ["company_code", "CHAR(4)"], ["invoice_type", "NVARCHAR(20)"], ["net_amount", "DECIMAL(18,2)"], ["tax_amount", "DECIMAL(18,2)"], ["currency", "CHAR(3)"]], "notes": "base table behind dbo.v_invoice_export", "recent_changes": []},
+    "dbo.CreditNote": {"kind": "table", "columns": [["credit_note_id", "NVARCHAR(20)"], ["invoice_id", "NVARCHAR(20)"], ["credit_ts", "DATETIME"], ["company_code", "CHAR(4)"], ["amount", "DECIMAL(18,2)"], ["tax_amount", "DECIMAL(18,2)"], ["currency", "CHAR(3)"]], "notes": "base table behind dbo.v_credit_note_export", "recent_changes": []},
+    "dbo.v_invoice_export": {"kind": "view over dbo.InvoiceHeader", "columns": [["invoice_id", "NVARCHAR(20)"], ["order_id", "NVARCHAR(20)"], ["invoice_ts", "DATETIME"], ["company_code", "CHAR(4)"], ["invoice_type", "NVARCHAR(20)"], ["net_amount", "NVARCHAR(30)"], ["tax_amount", "NVARCHAR(30)"], ["currency", "CHAR(3)"]], "notes": "amount columns are text produced with FORMAT(); invoice_ts is ERP server local time", "recent_changes": []},
+    "dbo.v_credit_note_export": {"kind": "view over dbo.CreditNote", "columns": [["credit_note_id", "NVARCHAR(20)"], ["invoice_id", "NVARCHAR(20)"], ["credit_ts", "DATETIME"], ["company_code", "CHAR(4)"], ["amount", "NVARCHAR(30)"], ["tax_amount", "NVARCHAR(30)"], ["currency", "CHAR(3)"]], "notes": "amount columns are text produced with FORMAT(); credit_ts is ERP server local time", "recent_changes": []},
+    "dbo.SalesRegion": {"kind": "table", "columns": [["region_code", "NVARCHAR(8)"], ["region_name", "NVARCHAR(80)"], ["active", "BIT"]], "notes": "master list of sales regions, maintained by Sales Ops in the ERP", "recent_changes": [], "samples": {"region_code": ["NE1", "NE2", "NE3", "NE4", "MA1", "MA2", "SE1", "SE2", "SE3", "SE4", "SE5", "MW1", "MW2", "MW3", "MW4", "SW1", "SW2", "SW3", "MT1", "MT2", "PC1", "PC2", "PC3", "PC4", "CA1", "CA2", "DE1", "DE2"]}}
+  },
+  "landing": {
+    "bucket": "gs://bcf-erp-landing",
+    "objects_per_day": {
+      "orders": ["orders/dt=<ds>/orders_<ds_nodash>.parquet"],
+      "order_lines": ["order_lines/dt=<ds>/order_lines_<ds_nodash>.parquet"],
+      "customers": ["customers/dt=<ds>/customers_<ds_nodash>.parquet"],
+      "invoices": ["invoices/dt=<ds>/invoices_<ds_nodash>.csv.gz"],
+      "credit_notes": ["credit_notes/dt=<ds>/credit_notes_<ds_nodash>.csv.gz"],
+      "inventory": ["inventory/dt=<ds>/inventory_<ds_nodash>.parquet"],
+      "shipments": ["shipments/dt=<ds>/hour=<hh>/carrier_<nnnn>.csv (about 40 an hour)"],
+      "carrier_events": ["carrier_events/dt=<ds>/hour=<hh>/events_<nnnn>.csv (about 55 an hour)"]
+    },
+    "typical_arrival_utc": {"orders": "06:05 the day after <ds>", "order_lines": "06:12", "customers": "06:38", "invoices": "07:06", "credit_notes": "07:04", "inventory": "08:15-08:25 (written by the ERP job INV_SNAPSHOT_EXPORT)"},
+    "schema_objects": {
+      "gs://bcf-erp-landing/_schemas/orders.json": "erp_raw.orders",
+      "gs://bcf-erp-landing/_schemas/order_lines.json": "erp_raw.order_lines",
+      "gs://bcf-erp-landing/_schemas/customers.json": "erp_raw.customers",
+      "gs://bcf-erp-landing/_schemas/invoices.json": "erp_raw.invoices",
+      "gs://bcf-erp-landing/_schemas/credit_notes.json": "erp_raw.credit_notes"
+    }
+  },
+  "connections": {
+    "mssql_erp": {"type": "mssql", "host": "erp-sql01.bcf.internal", "database": "BCF_ERP", "role": "primary (read-write)", "login": "svc_erp_extract", "password": "Secret Manager erp-sql-extract-password, versions/latest", "network_path": "Cloud VPN tunnel vpn-erp-dc1", "used_by": ["erp_orders_daily", "erp_customers_daily", "erp_invoices_daily"], "reachable": true, "status": "ok", "last_error": null},
+    "mssql_erp_ro": {"type": "mssql", "host": "erp-ag-listener.bcf.internal", "extra": "ApplicationIntent=ReadOnly", "database": "BCF_ERP", "role": "read-only availability-group replica (erp-sql02)", "login": "svc_erp_extract", "password": "Secret Manager erp-sql-extract-password, versions/latest", "network_path": "Cloud VPN tunnel vpn-erp-dc1", "used_by": ["ad-hoc reporting queries"], "replica_lag_s": 4, "reachable": true, "status": "ok", "last_error": null},
+    "gcp_erp_loader": {"type": "google_cloud_platform", "service_account": "sa-erp-loader@bcf-analytics.iam.gserviceaccount.com", "keyfile_secret": "projects/bcf-analytics/secrets/erp-loader-sa-key/versions/8", "used_by": ["erp_orders_daily", "erp_customers_daily", "erp_invoices_daily", "erp_inventory_snapshot"], "status": "ok", "last_error": null},
+    "gcp_transform": {"type": "google_cloud_platform", "service_account": "sa-composer-transform@bcf-analytics.iam.gserviceaccount.com", "keyfile_secret": "projects/bcf-analytics/secrets/composer-transform-sa-key/versions/5", "used_by": ["erp_curated_build"], "status": "ok", "last_error": null},
+    "gcp_reporting": {"type": "google_cloud_platform", "service_account": "sa-reporting-refresh@bcf-analytics.iam.gserviceaccount.com", "keyfile_secret": "projects/bcf-analytics/secrets/reporting-refresh-sa-key/versions/4", "used_by": ["finance_revenue_mart"], "status": "ok", "last_error": null},
+    "gcp_carrier_ingest": {"type": "google_cloud_platform", "service_account": "sa-carrier-ingest@bcf-analytics.iam.gserviceaccount.com", "keyfile_secret": "projects/bcf-analytics/secrets/carrier-ingest-sa-key/versions/6", "used_by": ["erp_shipments_hourly", "carrier_events_hourly"], "status": "ok", "last_error": null}
+  },
+  "credentials": {
+    "sa-erp-loader@bcf-analytics.iam.gserviceaccount.com": {"type": "service_account", "keys": [{"key_id": "e81a0f42c7d3", "created": "2026-11-03", "expires": "2027-02-01", "status": "ACTIVE"}], "org_policy": "iam.serviceAccountKeyExpiryHours = 2160 (90 days)"},
+    "sa-composer-transform@bcf-analytics.iam.gserviceaccount.com": {"type": "service_account", "keys": [{"key_id": "4c7e19b2a8d0", "created": "2026-11-13", "expires": "2027-02-11", "status": "ACTIVE"}], "org_policy": "iam.serviceAccountKeyExpiryHours = 2160 (90 days)"},
+    "sa-reporting-refresh@bcf-analytics.iam.gserviceaccount.com": {"type": "service_account", "keys": [{"key_id": "0f3a8c6d1e27", "created": "2026-11-27", "expires": "2027-02-25", "status": "ACTIVE"}], "org_policy": "iam.serviceAccountKeyExpiryHours = 2160 (90 days)"},
+    "sa-carrier-ingest@bcf-analytics.iam.gserviceaccount.com": {"type": "service_account", "keys": [{"key_id": "7d2b5e90c1f4", "created": "2026-12-09", "expires": "2027-03-09", "status": "ACTIVE"}], "org_policy": "iam.serviceAccountKeyExpiryHours = 2160 (90 days)"},
+    "erp-loader-sa-key": {"type": "secret", "versions": [{"version": 8, "state": "ENABLED", "created": "2026-11-03"}], "latest": 8},
+    "composer-transform-sa-key": {"type": "secret", "versions": [{"version": 5, "state": "ENABLED", "created": "2026-11-13"}], "latest": 5},
+    "reporting-refresh-sa-key": {"type": "secret", "versions": [{"version": 4, "state": "ENABLED", "created": "2026-11-27"}], "latest": 4},
+    "carrier-ingest-sa-key": {"type": "secret", "versions": [{"version": 6, "state": "ENABLED", "created": "2026-12-09"}], "latest": 6},
+    "erp-sql-extract-password": {"type": "secret", "versions": [{"version": 4, "state": "ENABLED", "created": "2026-12-03"}], "latest": 4},
+    "svc_erp_extract": {"type": "sql_login", "server": "erp-sql01 (also valid on the replica)", "password_last_set": "2026-12-03", "policy": "CHECK_POLICY=ON, CHECK_EXPIRATION=ON (60 days)", "status": "OK", "managed_by": "DBA team"}
+  },
+  "dq_checks": [
+    {"check_id": "dq_dim_customer_region_not_null", "table": "erp_curated.dim_customer", "rule": "region_name IS NOT NULL", "threshold_pct": 1.0, "typical_pct": 0.0, "data_owner": "Finance Analytics"},
+    {"check_id": "dq_fct_orders_ship_date_not_null", "table": "erp_curated.fct_orders", "rule": "ship_date IS NOT NULL for status NOT IN ('OPEN', 'CANCELLED')", "threshold_pct": 0.5, "typical_pct": 0.1, "data_owner": "Finance Analytics"},
+    {"check_id": "dq_fct_invoices_amount_not_null", "table": "erp_curated.fct_invoices", "rule": "net_amount IS NOT NULL", "threshold_pct": 0.1, "typical_pct": 0.0, "data_owner": "Finance Analytics"}
+  ],
+  "quota": {
+    "limits": {"table_update_operations": "5 per 10 seconds per table (fixed; can't be raised)", "load_jobs_per_table_per_day": 1500, "load_jobs_per_project_per_day": 100000},
+    "usage": {"peak_table_update_ops_per_10s": {"erp_raw.shipments": 3, "erp_raw.carrier_events": 4}, "load_jobs_last_24h": 2140, "rate_limit_errors_last_24h": 0}
+  },
+  "erp_jobs": {
+    "IDX_MAINT": {"description": "Nightly index maintenance: ALTER INDEX ... REBUILD on the large ERP tables", "schedule_local": "daily 00:00-02:00 America/Chicago (06:00-08:00 UTC in winter)", "runs_on": "erp-sql01 (primary) only; the replica isn't maintained by this job", "owner": "DBA team", "recent_runs": "every night, Succeeded"},
+    "INV_SNAPSHOT_EXPORT": {"description": "Writes the inventory snapshot for <ds> to gs://bcf-erp-landing/inventory/dt=<ds>/inventory_<ds_nodash>.parquet", "schedule_local": "02:00 America/Chicago the day after <ds> (08:00 UTC)", "depends_on": "waits for PERIOD_CLOSE and for OS patching windows on erp-sql01", "typical_finish_utc": "08:15-08:25", "owner": "ERP application team", "recent_runs": "on time"},
+    "PERIOD_CLOSE": {"description": "Month-end close", "schedule_local": "the 1st of each month, from 00:30 until done (usually 5-6 hours)", "owner": "ERP application team"},
+    "OS_PATCHING": {"description": "Monthly operating-system patching of erp-sql01", "schedule_local": "second Saturday of the month, 22:00 to Sunday 05:00", "owner": "Infrastructure team"}
+  }
+}

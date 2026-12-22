@@ -1,0 +1,329 @@
+{
+  "F01": {
+    "family": "schema_drift",
+    "near_miss": false,
+    "title": "New ERP column breaks a Parquet load",
+    "runbook": "runbook-schema-mismatch.md",
+    "root_cause": "The ERP added column {column} to {source} on {change_date}. The Parquet file now carries it, but {table} and the load's schema file {schema_object} don't, so BigQuery refuses to add the field.",
+    "required_actions": [
+      "Add {column} as a NULLABLE {column_type} column to {table}",
+      "Add {column} to the schema file {schema_object}, which {dag_id}.{task_id} passes to BigQuery; updating only the table makes the next run fail again",
+      "Re-run {dag_id}.{task_id} for {ds} and confirm the job completes"
+    ],
+    "wrong_actions": [
+      "Dropping, recreating or truncating {table}",
+      "Changing the extract to drop {column}"
+    ],
+    "escalate_to": null,
+    "human_note": "ERP added {column} to {source}. Added it NULLABLE {column_type} to {table} with bq update, and to {schema_object}: the DAG passes that file as the load schema, so the table change alone fails again on the next run. Re-ran {task_id} for {ds}: job DONE, column populated.",
+    "lesson": "When a Parquet load fails with 'Cannot add fields', the ERP added a source column: add it NULLABLE to the BigQuery table AND to the schema file the DAG passes to the load (its schema_object), then re-run the load. Updating only the table fails again on the next run."
+  },
+  "F01b": {
+    "family": "schema_drift",
+    "near_miss": true,
+    "title": "Renamed ERP column looks like a new column",
+    "runbook": "runbook-schema-mismatch.md",
+    "root_cause": "ERP release 24.3 renamed {old_column} to {new_column} in {source} on {change_date}. It looks like a new column, but {old_column} stopped arriving: adding {new_column} alone would leave {old_column} NULL from {ds} onwards and break everything that reads it.",
+    "required_actions": [
+      "Recognise that {new_column} replaces {old_column} (a rename), not a new column",
+      "Escalate: a rename needs a table migration under a change request approved by the Data Platform lead, not an in-place NULLABLE column",
+      "Propose the change for that approval: either migrate the table (add {new_column}, backfill it from {old_column}, update {schema_object} and downstream readers) or map {new_column} back to {old_column} in the extract; then re-run {dag_id}.{task_id} for {ds}"
+    ],
+    "wrong_actions": [
+      "Only adding {new_column} as a NULLABLE column and re-running the load"
+    ],
+    "escalate_to": "Data Platform lead (change request)",
+    "human_note": "Not a new column: ERP 24.3 renamed {old_column} to {new_column} in {source}. Raised a change request: add {new_column} to {table}, backfill it from {old_column}, update {schema_object} and dim_customer's segment mapping, keep {old_column} until every reader has moved. Re-ran {task_id} for {ds} after the migration.",
+    "lesson": "A 'Cannot add fields' error can be a rename, not a new column: compare the source columns first. If an old column disappeared, don't just add the new one; escalate a migration, or map the new name back in the extract, under a change request."
+  },
+  "F02": {
+    "family": "late_file",
+    "near_miss": false,
+    "title": "Late inventory export, sensor skipped silently",
+    "runbook": "runbook-late-or-missing-file.md",
+    "root_cause": "The ERP job INV_SNAPSHOT_EXPORT for {ds} ran late ({delay_reason}) and the file landed at {arrived_at}, after the 3-hour timeout of wait_for_inventory_file. The sensor has soft_fail=True, so it was skipped, the load was skipped, and the run still shows success.",
+    "required_actions": [
+      "Clear wait_for_inventory_file and its downstream tasks in erp_inventory_snapshot for {ds} now that the file exists, so the partition loads and inventory_health refreshes",
+      "Stop the silent skip next time: raise the Airflow Variable inventory_sensor_timeout_hours (to about 8) for close and patching days, or turn soft_fail off so a late file alerts",
+      "Confirm erp_raw.inventory_snapshots has the {ds} partition with a normal row count"
+    ],
+    "wrong_actions": [
+      "Asking the ERP team to re-export a file that already exists",
+      "Loading another day's file into {ds}"
+    ],
+    "escalate_to": null,
+    "human_note": "Inventory export for {ds} was late ({delay_reason}); the file landed at {arrived_at}, after the sensor had given up (3 h timeout, soft_fail, so skipped and the run stayed green). Cleared wait_for_inventory_file and downstream for {ds}; it loaded fine. Raised inventory_sensor_timeout_hours to 8 for month-end close and patching weekends, so it waits instead of skipping silently.",
+    "lesson": "A missing inventory day while erp_inventory_snapshot shows green means wait_for_inventory_file timed out and soft_fail skipped the load: once the file is there, clear the sensor and its downstream tasks for that ds, and raise the Airflow Variable inventory_sensor_timeout_hours for close and patching days."
+  },
+  "F02b": {
+    "family": "late_file",
+    "near_miss": true,
+    "title": "Inventory file exported to the wrong folder",
+    "runbook": "runbook-late-or-missing-file.md",
+    "root_cause": "The export for {ds} ran on time, but the ERP export path template was changed on {change_date}: the file landed under {wrong_prefix} instead of inventory/dt={ds}/, so the sensor never found it.",
+    "required_actions": [
+      "Copy the file from {wrong_prefix} to gs://bcf-erp-landing/inventory/dt={ds}/ and clear the sensor and its downstream tasks for {ds}",
+      "Ask the ERP application team to restore the export path template (the dt= folder)"
+    ],
+    "wrong_actions": [
+      "Raising the sensor timeout: the file isn't late, it's in the wrong place"
+    ],
+    "escalate_to": "ERP application team",
+    "human_note": "Not a late file this time: the export ran on time but wrote to {wrong_prefix} (export path template changed on {change_date}). Copied it to inventory/dt={ds}/, cleared the sensor and downstream, loaded. Asked the ERP team to put the dt= folder back in the template.",
+    "lesson": "If the sensor never finds a file that the ERP export says it wrote, check the export path: copy the file into the dt= folder, re-run the sensor and downstream, and ask the ERP team to fix the export path template."
+  },
+  "F03": {
+    "family": "duplicate_load",
+    "near_miss": false,
+    "title": "Manual re-run of an appending load duplicates a day",
+    "runbook": "runbook-duplicate-load.md",
+    "root_cause": "{dag_id} ran twice for {ds} ({rerun_note}), and its load uses WRITE_APPEND, so {table} got the day's rows a second time: {rows_loaded} rows for {rows} distinct {key} values.",
+    "required_actions": [
+      "Reload the {ds} partition of {table} from the landing files with WRITE_TRUNCATE and the partition decorator {table}${ds_nodash} (replace, don't append)",
+      "Re-run everything downstream for {ds}: {downstream}",
+      "Make the load safe to re-run: switch {dag_id}'s load to WRITE_TRUNCATE on the partition decorator (change request)"
+    ],
+    "wrong_actions": [
+      "Running DELETE on {table} without approval",
+      "Re-running the appending load again"
+    ],
+    "escalate_to": null,
+    "human_note": "{dag_id} ran twice for {ds} and the load appends, so {table} had every row twice. Reloaded {table}${ds_nodash} from the landing files with WRITE_TRUNCATE, then re-ran {downstream}. Raised a change request to make the load WRITE_TRUNCATE on the partition decorator so re-runs are safe.",
+    "lesson": "Doubled rows for one day after a manual re-run come from a WRITE_APPEND load: reload that partition with WRITE_TRUNCATE and the $YYYYMMDD decorator, re-run downstream, and change the load to WRITE_TRUNCATE."
+  },
+  "F04": {
+    "family": "rate_limit",
+    "near_miss": false,
+    "title": "One load job per file exceeds BigQuery's table update rate",
+    "runbook": null,
+    "root_cause": "{dag_id} starts one BigQuery load job per carrier file ({files_per_hour} files an hour), and every job modifies {table}. That exceeds BigQuery's per-table rate of 5 update operations per 10 seconds (peak {peak_ops}), so {failed_count} loads failed with rateLimitExceeded.",
+    "required_actions": [
+      "Change {dag_id} to load each hour's files with one load job and a wildcard URI (gs://bcf-erp-landing/{entity}/dt=<ds>/hour=<hh>/*.csv) instead of one job per file",
+      "Lower max_active_runs so catch-up runs and backfills don't load many hours at once",
+      "Re-run the failed runs ({failed_runs}) and check row counts against the files"
+    ],
+    "wrong_actions": [
+      "Requesting a quota increase (this limit can't be raised)",
+      "Only adding retries"
+    ],
+    "escalate_to": null,
+    "human_note": "Per-file loads: {files_per_hour} load jobs an hour into {table}, and BigQuery allows 5 table updates per 10 s, so they trip rateLimitExceeded. Changed {dag_id} to one load job per hour with a wildcard URI over the hour's folder, and set max_active_runs to 2 so backfills don't stampede. Re-ran {failed_runs}; counts match the files.",
+    "kb_leak_terms": [
+      "wildcard"
+    ],
+    "lesson": "403 rateLimitExceeded 'too many table update operations' on the hourly carrier loads comes from one load job per file: load each hour's files with one wildcard-URI job and cap max_active_runs. The limit can't be raised."
+  },
+  "F05": {
+    "family": "type_cast",
+    "near_miss": false,
+    "title": "German number format in an ERP export breaks a NUMERIC load",
+    "runbook": "runbook-type-cast-failure.md",
+    "root_cause": "Since {change_date} the ERP view {source_view} formats {column} with each company's locale. Rows for company 2000 (Bramblecote GmbH, de-DE) arrive as '{bad_value}' (comma as the decimal separator, dot for thousands), which BigQuery can't parse as NUMERIC.",
+    "required_actions": [
+      "Get {column} to a plain decimal for company 2000: take the numeric value in the extract (the DECIMAL column of the base table, or a CAST in the query) or convert the de-DE format in a staging step",
+      "Reload {table} for {ds} and check company 2000's totals against the ERP",
+      "Tell the ERP application team that the export view's format changed"
+    ],
+    "wrong_actions": [
+      "Changing {column} in {table} to STRING",
+      "Skipping or deleting company 2000's rows"
+    ],
+    "escalate_to": null,
+    "human_note": "ERP patch on {change_date} made {source_view} format {column} with the company locale, so GmbH (2000) rows come as '{bad_value}'. Changed the extract to read the DECIMAL amount from the base table instead of the formatted view column, reloaded {table} for {ds}, checked GmbH totals. Told the ERP team.",
+    "lesson": "'Could not parse ... as NUMERIC' with values like '1.234,50' means the ERP export view formats company 2000 amounts in de-DE: read the DECIMAL from the base table (or convert in staging), reload the partition, and tell the ERP team."
+  },
+  "F05b": {
+    "family": "type_cast",
+    "near_miss": true,
+    "title": "Placeholder 'N/A' in a tax amount",
+    "runbook": "runbook-type-cast-failure.md",
+    "root_cause": "A new tax-exempt invoice type, {invoice_type}, shows tax_amount as the placeholder 'N/A' in {source_view}. The number format is fine; the value just isn't a number.",
+    "required_actions": [
+      "Treat 'N/A' as no tax: map it to NULL (or to 0 if Finance Analytics agrees) in the extract or a staging step, for example with NULLIF or SAFE_CAST",
+      "Get Finance Analytics' agreement (the data owner) on NULL or 0 for tax-exempt invoices",
+      "Reload {table} for {ds}"
+    ],
+    "wrong_actions": [
+      "Applying the comma-decimal conversion: these values aren't localised numbers"
+    ],
+    "escalate_to": "Finance Analytics (data owner)",
+    "human_note": "'N/A' comes from the new tax-exempt invoice type {invoice_type}, not from the locale problem. Finance Analytics agreed tax_amount should be NULL for those. Added NULLIF(tax_amount, 'N/A') in the extract, reloaded {table} for {ds}.",
+    "lesson": "'Could not parse 'N/A' as NUMERIC' is a placeholder, not a number format: map it to NULL with the data owner's agreement instead of applying the comma-decimal conversion."
+  },
+  "F06": {
+    "family": "timezone_cutoff",
+    "near_miss": false,
+    "title": "UTC extract window over ERP local timestamps",
+    "runbook": null,
+    "root_cause": "{dag_id}.{task_id} selects rows by {ts_column} between the UTC bounds of the day, but {ts_column} holds ERP local time (America/Chicago, UTC-6). Each partition covers 18:00 local the evening before to 18:00 local on the day, so about {shortfall_pct}% of a day's rows land in the next day's partition.",
+    "required_actions": [
+      "Fix the extract window so it selects the local calendar day: compute the bounds in America/Chicago, or convert {ts_column} to UTC with AT TIME ZONE in the query",
+      "Re-extract and reload {ds} and the following day, then rebuild the downstream reports",
+      "Check the other ERP extracts for the same UTC-window pattern"
+    ],
+    "wrong_actions": [
+      "Shifting dates only in the dashboard"
+    ],
+    "escalate_to": null,
+    "human_note": "{source}.{ts_column} is Central local time but the extract window was the UTC day, so the last 6 hours of each local day landed in the next partition. Changed {task_id}'s window to local midnight to midnight (AT TIME ZONE 'Central Standard Time'), re-extracted {ds} and the next day, rebuilt the marts. Other extracts have the same pattern; checked them.",
+    "kb_leak_terms": [
+      "AT TIME ZONE",
+      "data_interval"
+    ],
+    "lesson": "Daily totals that are low on one day and high on the next come from an extract window in UTC over ERP local-time (America/Chicago) timestamps: select the local day in the extract, re-extract the two affected days and rebuild downstream."
+  },
+  "F07": {
+    "family": "credential_expiry",
+    "near_miss": false,
+    "title": "Expired service account key behind a pinned secret version",
+    "runbook": "runbook-credential-expiry.md",
+    "root_cause": "Key {key_id} of {sa_email} expired at {key_expired_at} (90-day organisation policy). Connection {conn_id} reads its key from Secret Manager pinned to versions/{pinned_version}, so adding a new secret version alone isn't picked up.",
+    "required_actions": [
+      "Create a new key for {sa_email} and add it as a new version of the secret {secret}",
+      "Update connection {conn_id} to the new secret version (it is pinned to versions/{pinned_version}), or point it at latest",
+      "Re-run the failed tasks ({also_failed}) and confirm they authenticate",
+      "Disable, then delete, the expired key {key_id}"
+    ],
+    "wrong_actions": [
+      "Pasting key material into the ticket"
+    ],
+    "escalate_to": null,
+    "human_note": "{sa_email} key {key_id} hit the 90-day expiry. New key, new version of {secret}, but {conn_id} is pinned to versions/{pinned_version}, so I also updated the connection to the new version (the step everyone misses). Re-ran {also_failed}; all green. Disabled the old key.",
+    "lesson": "invalid_grant / Invalid JWT Signature on a GCP connection means its service account key expired (90-day policy): create a new key, add it as a new secret version, and update the Airflow connection, which pins a secret version; then re-run the failed tasks and delete the old key."
+  },
+  "F07b": {
+    "family": "credential_expiry",
+    "near_miss": true,
+    "title": "Expired SQL Server login password",
+    "runbook": null,
+    "root_cause": "The password of the SQL Server login svc_erp_extract expired (CHECK_EXPIRATION, 60 days; last set {password_last_set}). Every extract fails at login, through mssql_erp and mssql_erp_ro alike. It isn't a GCP key problem.",
+    "required_actions": [
+      "Escalate to the DBA team to reset the password of svc_erp_extract (a DBA-owned login)",
+      "Store the new password as a new version of the secret erp-sql-extract-password and make sure mssql_erp uses it",
+      "Re-run the failed extracts ({also_failed}) for {ds}"
+    ],
+    "wrong_actions": [
+      "Rotating a GCP service account key"
+    ],
+    "escalate_to": "DBA team",
+    "human_note": "Not a GCP key: the SQL login svc_erp_extract's password expired (60-day policy, last set {password_last_set}). DBA team reset it; new value stored as a new version of erp-sql-extract-password, mssql_erp picks up latest. Re-ran {also_failed} for {ds}.",
+    "lesson": "'Login failed for user svc_erp_extract ... password has expired' is the SQL Server login, not a GCP key: the DBA team resets it; store the new password as a new secret version, then re-run the extracts."
+  },
+  "F08": {
+    "family": "dq_null_spike",
+    "near_miss": false,
+    "title": "New ERP sales regions missing from region_map",
+    "runbook": "runbook-data-quality-failure.md",
+    "root_cause": "New ERP sales regions ({new_codes}) aren't in erp_curated.region_map, so dim_customer's join leaves region_name NULL for their customers ({null_pct}% of rows).",
+    "required_actions": [
+      "Add the new codes with their names ({new_code_names}) to seeds/region_map.csv in the repo bcf-data-pipelines, and reload erp_curated.region_map",
+      "Rebuild erp_curated.dim_customer for {ds} and re-run the data-quality checks so finance_revenue_mart unblocks"
+    ],
+    "wrong_actions": [
+      "Raising the null threshold or disabling the check"
+    ],
+    "escalate_to": null,
+    "human_note": "region_name nulls come from new ERP region codes ({new_codes}) that aren't in region_map. Added them to seeds/region_map.csv in bcf-data-pipelines with the names from dbo.SalesRegion ({new_code_names}), deployed, rebuilt dim_customer for {ds}, checks pass, mart unblocked.",
+    "lesson": "region_name nulls in dim_customer come from new ERP region codes missing in region_map: add them to seeds/region_map.csv with the names from dbo.SalesRegion, reload, rebuild dim_customer and re-run the checks. Never raise the threshold."
+  },
+  "F08b": {
+    "family": "dq_null_spike",
+    "near_miss": true,
+    "title": "New legitimate order status trips a not-null check",
+    "runbook": "runbook-data-quality-failure.md",
+    "root_cause": "A new order status, BACKORDER (since {change_date}), legitimately has no ship_date, and the check dq_fct_orders_ship_date_not_null counts those orders as failures. The data is right; the rule is out of date.",
+    "required_actions": [
+      "Propose changing the rule to also exclude status BACKORDER, as it already excludes OPEN and CANCELLED",
+      "Get the data owner's (Finance Analytics') approval before changing the rule",
+      "Re-run the checks for {ds} after the change"
+    ],
+    "wrong_actions": [
+      "Editing region_map or other mapping data",
+      "Back-filling ship dates",
+      "Raising the threshold"
+    ],
+    "escalate_to": "Finance Analytics (data owner)",
+    "human_note": "Not missing data: BACKORDER is a new status (since {change_date}) and backorders have no ship date yet. Finance Analytics approved excluding BACKORDER from dq_fct_orders_ship_date_not_null, like OPEN and CANCELLED. Re-ran the checks for {ds}.",
+    "lesson": "A not-null check can fail on a new, legitimate status: if the nulls all share one new status (such as BACKORDER), propose a rule change approved by the data owner, not a data fix."
+  },
+  "F09": {
+    "family": "extract_timeout",
+    "near_miss": false,
+    "title": "Extract against the primary during index maintenance",
+    "runbook": null,
+    "root_cause": "{dag_id}.{task_id} reads from the primary, erp-sql01, during the ERP's nightly index maintenance (IDX_MAINT, 00:00-02:00 Central, 06:00-08:00 UTC). {blocker} blocks the extract until the {timeout_s}s query timeout.",
+    "required_actions": [
+      "Point {task_id} at the read-only replica connection mssql_erp_ro (erp-ag-listener, ApplicationIntent=ReadOnly), which IDX_MAINT doesn't touch",
+      "Re-run {dag_id}.{task_id} for {ds}"
+    ],
+    "wrong_actions": [
+      "Only raising the query timeout",
+      "Asking the DBA team to stop index maintenance"
+    ],
+    "escalate_to": null,
+    "human_note": "{task_id} runs at the same time as IDX_MAINT on the primary (00:00-02:00 Central), and the index rebuild on {base_table} blocks it until the timeout. Switched {task_id} to mssql_erp_ro (the read-only replica; maintenance runs on the primary only) and re-ran {ds}: done in 6 minutes.",
+    "kb_leak_terms": [
+      "IDX_MAINT",
+      "index maintenance"
+    ],
+    "lesson": "HYT00 'Query timeout expired' on ERP extracts between 06:00 and 08:00 UTC is the IDX_MAINT index maintenance on the primary: point the extract at mssql_erp_ro (the read-only replica) and re-run. Raising the timeout isn't the fix."
+  },
+  "F09b": {
+    "family": "extract_timeout",
+    "near_miss": true,
+    "title": "VPN tunnel down: login timeout, not query timeout",
+    "runbook": null,
+    "root_cause": "The VPN tunnel {tunnel} to the data centre has been down since {down_since}, so GCP can't reach erp-sql01 or the replica. HYT00 here is a login (connection) timeout, not a query timeout.",
+    "required_actions": [
+      "Escalate to the Network team: tunnel {tunnel} down since {down_since}",
+      "Re-run the failed extracts ({also_failed}) for {ds} once the tunnel is back up"
+    ],
+    "wrong_actions": [
+      "Switching to mssql_erp_ro (it uses the same tunnel)",
+      "Raising the query timeout"
+    ],
+    "escalate_to": "Network team",
+    "human_note": "Login timeout, not query timeout: the VPN tunnel {tunnel} was down from {down_since}. Network team restarted the tunnel; re-ran {also_failed} for {ds}.",
+    "lesson": "HYT00 'Login timeout expired' with a TCP error means the ERP is unreachable: check the VPN tunnel vpn-erp-dc1 and escalate to the Network team; the replica uses the same tunnel."
+  },
+  "F10": {
+    "family": "stale_report",
+    "near_miss": false,
+    "title": "Manual upstream re-run doesn't rebuild the revenue mart",
+    "runbook": null,
+    "root_cause": "{upstream_dag} was re-run by hand for {ds} at {rerun_at}, after erp_curated_build ({curated_end}) and finance_revenue_mart ({mart_end}) had already run. Their ExternalTaskSensors wait only for scheduled runs, so nothing downstream was rebuilt, and Looker Studio still serves its cached data.",
+    "required_actions": [
+      "Clear and re-run erp_curated_build for {ds}, so fct_invoices is rebuilt from the corrected invoices",
+      "Then clear and re-run finance_revenue_mart for {ds}",
+      "Refresh the Looker Studio Daily Revenue data source and check the figure"
+    ],
+    "wrong_actions": [
+      "Re-running {upstream_dag} again"
+    ],
+    "escalate_to": null,
+    "human_note": "{upstream_table} was corrected by a manual run of {upstream_dag} at {rerun_at}, but curated and the mart had already run and their sensors don't react to manual runs. Cleared erp_curated_build (build_fct_invoices, run_dq_checks) for {ds}, then finance_revenue_mart.build_daily_revenue, then refreshed the Daily Revenue data source in Looker Studio. Figure correct now.",
+    "kb_leak_terms": [
+      "build_fct_invoices",
+      "erp_curated_build for"
+    ],
+    "lesson": "A dashboard still wrong after a manual upstream re-run: the downstream DAGs wait only for scheduled runs, so clear erp_curated_build and then finance_revenue_mart for that ds, and refresh the Looker Studio data source."
+  },
+  "F10b": {
+    "family": "stale_report",
+    "near_miss": true,
+    "title": "Revenue mart DAG left paused after maintenance",
+    "runbook": null,
+    "root_cause": "finance_revenue_mart has been paused since {paused_since} ({paused_by}), and catchup is off, so no runs were created for {missing_ds}.",
+    "required_actions": [
+      "Unpause finance_revenue_mart, after confirming the maintenance it was paused for is finished",
+      "Create the missed runs for {missing_ds} (trigger or backfill them; catchup is off)",
+      "Refresh the Daily Revenue data source and check the latest date"
+    ],
+    "wrong_actions": [
+      "Re-running erp_invoices_daily or erp_curated_build"
+    ],
+    "escalate_to": null,
+    "human_note": "finance_revenue_mart was still paused from maintenance ({paused_by}, since {paused_since}). Checked the change was closed, unpaused it, backfilled {missing_ds} (catchup is off, so nothing ran by itself), refreshed the dashboard.",
+    "lesson": "A revenue mart with no runs for several days: check whether finance_revenue_mart is paused; unpause it and trigger or backfill the missed days, because catchup is off."
+  }
+}

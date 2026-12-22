@@ -1,0 +1,7 @@
+anthropic>=2.20
+httpx>=0.28
+python-dotenv>=1.2
+pandas>=3.0
+matplotlib>=3.11
+tabulate>=0.10
+streamlit>=1.58
