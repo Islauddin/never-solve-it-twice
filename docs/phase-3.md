@@ -10,7 +10,7 @@ Meko returned an internal server error on new datapack creation through MCP and 
 
 The US resolver reused the T-005 specialist fix on T-014 in five steps. T-018 reused a simulated correction from T-007. Review declined three invalid or incorrect citations on T-007, T-011 and T-016. The inventory shortcut fell back to the specialist on T-013, T-024 and T-044. None of those three earned reuse credit. On T-033 the desk withheld all three late remedies and correctly diagnosed the path problem. See the [decision records](../eval/results/phase3/decisions.json). The first diagnosis on the misfiled case and the faster repeat on T-024 in the opening demo refer to the earlier replay.
 
-To inspect the new results in the dashboard, choose **Benchmark → Phase 3 measurements**. Review the individual handoffs, withheld IDs and search durations. The database stays local. `python eval/scorecard.py --database .desk/phase3/store.db` rebuilds the public scorecard from the completed comparison.
+To inspect the new results in the dashboard, open **Benchmark**, which shows the December 24 run first. Review the individual handoffs, withheld IDs and search durations. The database stays local. `python eval/scorecard.py --database .desk/phase3/store.db` rebuilds the public scorecard from the completed comparison.
 
 ## Reproduce the recorded handoff
 
@@ -34,12 +34,25 @@ The [repeat check](../eval/results/inventory-probe.json) used the same two queri
 
 The replay of these saved results is free. Running `python eval/probe.py` again uses two Meko searches and requires access to the original unpromoted datapack.
 
+## Three unseen tickets for a live demo
+
+[data/demo/live-tickets.jsonl](../data/demo/live-tickets.jsonl) holds L-001 to L-003, outside every benchmark and outside the fingerprinted data. The approval page lists them after the benchmark tickets. `python eval/validate_data.py` checks them against the fixtures.
+
+Each was rehearsed once on December 24, in `nsit-eval-20261221-69cb`, with the current source checks. No decision was submitted, so Meko received no memory or conversation turn from the rehearsals. Model output varies between runs.
+
+| Ticket | Report | Rehearsal result |
+|---|---|---|
+| L-001 | Revenue mart not updated; a data-quality check failed on region names | No reuse. The specialist's region fix (FIX-010) wasn't among Meko's top 25 memories for this wording. The specialist found the cause from scratch in 20 steps |
+| L-002 | Revenue unchanged after a manual invoice reload | `resolver_us` reused FIX-007, a reviewer correction from T-007, ranked 20th of 25 memories. 8 steps, 35 s |
+| L-003 | Airflow alert: a German-format amount fails a NUMERIC load | `resolver_eu` reused FIX-005, learned by the specialist on T-005, ranked 11th of 25. It ruled out the look-alike FIX-032. 5 steps, 21 s |
+
 ## Changes being measured
 
 - Triage now returns up to three plausible candidates. The resolver gets only the relevant checks. Broad retrieval still lets a lower-ranked fix qualify.
 - The inventory path compares the new export, schedule, skipped tasks, missing partition and object path with reviewed conditions. A verified repeat can use a single model request to adapt the source. The specialist takes over if confidence or the citation fails.
 - If the first search misses an applicable, locally recorded inventory condition, the desk makes one targeted memory search with the observed evidence. The same eligibility checks apply. The two practice reports demonstrate why this matters. They do not measure how often the second search will help.
 - The runner fingerprints the model, prices, code and data in the working tree. Reports reject incomplete trios, different ticket orders and mismatched configurations. Median and 95th percentile proposal times appear alongside mean effort.
+- None of the 23 files fingerprinted in [config.json](../eval/results/phase3/config.json) has changed since the run. The fingerprints were taken on a Windows checkout, where `data/tickets/fixes.json`, `data/tickets/tickets.jsonl` and `store.py` have CRLF line endings. A fresh clone has LF endings, so those three files hash differently. Their content is the same.
 
 ## Run a new comparison
 
@@ -56,4 +69,4 @@ If provisioning is unavailable, the optional `eval/scoped.py` runner can use a d
 
 ## Package the project
 
-Run `python eval/package.py` to build `work/Never-Solve-It-Twice.zip` from an allowlist. It includes the offline replay, demo, source, tests and synthetic fixtures. The raw account database and local configuration stay outside the package. Extract the archive before running the dashboard.
+Run `python eval/package.py` to build `work/Never-Solve-It-Twice.zip` from an allowlist. It includes the offline replay, demo, source, tests and synthetic fixtures. The raw account database and local configuration stay outside the package. Extract the archive before running the dashboard. The ZIP isn't committed: a clone of this repository already runs the dashboard, so build the ZIP only when you need a single file.

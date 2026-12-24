@@ -4,6 +4,7 @@
 
 Nothing reaches Meko's memory until you decide. Running the agents costs about $0.005-0.01 per ticket.
 """
+import json
 import os
 import sys
 import uuid
@@ -25,7 +26,9 @@ from store import Store  # noqa: E402
 from writeback import UnconfirmedWrite  # noqa: E402
 
 load_dotenv(ROOT / ".env")
-TICKETS = list(read_tickets().values())
+# Benchmark tickets and holdouts, then unseen tickets for a live demo (data/demo/, outside every benchmark).
+LIVE = [json.loads(line) for line in (ROOT / "data/demo/live-tickets.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+TICKETS = list(read_tickets().values()) + LIVE
 
 
 def md(text):
@@ -96,7 +99,8 @@ def review(store, names, *, guided=False):
 
     st.subheader("Review desk")
     st.caption("Running the agents uses API credit. A proposal stays local until you approve it or supply a correction.")
-    st.caption("Suggested order  ·  T-002  →  T-024  →  T-033  →  H-001  →  H-002")
+    st.caption("Suggested order  ·  T-002  →  T-024  →  T-033  →  H-001  →  H-002" if guided else
+               "Unseen tickets for a live demo  ·  " + ", ".join(t["ticket_id"] for t in LIVE) + " (end of the list)")
 
     choices = TICKETS
     if guided:

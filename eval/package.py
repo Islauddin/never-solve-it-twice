@@ -34,7 +34,7 @@ def build(target):
     include = ["README.md", "requirements.txt", ".env.example", ".gitignore", ".streamlit/config.toml",
                "MEKO_MCP_TOOLS.md", "agents.py", "inventory.py", "meko_client.py", "orchestrator.py", "pipeline_sim.py",
                "store.py", "writeback.py", "app/*.py", "eval/*.py", "tests/test_*.py", "data/README.md",
-               "data/fixtures/*.json", "data/knowledge/*.md", "data/tickets/*.json*", "docs/architecture.md",
+               "data/fixtures/*.json", "data/knowledge/*.md", "data/tickets/*.json*", "data/demo/*.jsonl", "docs/architecture.md",
                "docs/phase-2-demo.md", "docs/phase-3.md", "demo/*.mp4", "demo/*.md", "eval/results/inventory-probe*.json"]
     files = {path for pattern in include for path in ROOT.glob(pattern) if path.is_file()}
     for folder in [FOLDER, ROOT / "eval/results/phase3", ROOT / "eval/results/report-full-20261221T121454"]:

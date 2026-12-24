@@ -56,10 +56,56 @@ def check_missing_runs(sim, params):
         day += timedelta(days=1)
 
 
+def read_lines(path):
+    return [json.loads(line) for line in (DATA / path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def ticket_errors(t, fixes, incidents, world):
+    """Problems with one ticket's fix reference, parameters and simulated tool answers."""
+    tid = t["ticket_id"]
+    fix = fixes.get(t["fix_key"])
+    if not fix:
+        return [f"{tid}: unknown fix_key {t['fix_key']}"]
+    errors = []
+    if fix["family"] != t["family"] or fix["near_miss"] != t["near_miss"]:
+        errors.append(f"{tid}: family or near_miss disagrees with {t['fix_key']}")
+    if t["fix_key"] not in incidents:
+        errors.append(f"{tid}: no incidents.json entry for {t['fix_key']}")
+
+    params = t["params"]
+    needed = placeholders(fix) | placeholders(incidents.get(t["fix_key"], {}))
+    unresolved = needed - set(params) - {"ds_nodash"}
+    if unresolved:
+        errors.append(f"{tid}: unresolved placeholders {sorted(unresolved)}")
+    unused = set(params) - needed - {"ds"}
+    if unused:
+        errors.append(f"{tid}: params never used {sorted(unused)}")
+    for name, section in REFS.items():
+        if name in params and params[name] not in world[section]:
+            errors.append(f"{tid}: {name}={params[name]} is not in world.json {section}")
+    if "task_id" in params and "dag_id" in params and params["task_id"] not in world["dags"].get(params["dag_id"], {}).get("tasks", []):
+        errors.append(f"{tid}: task {params['task_id']} is not in {params['dag_id']}")
+    if params.get("ds", "9") > t["created_at"][:10]:
+        errors.append(f"{tid}: ds {params.get('ds')} is after the ticket date")
+
+    if not unresolved and t["fix_key"] in incidents:
+        sim = PipelineSim(t)
+        for o in sim.overrides:
+            answer = sim.call(o["tool"], o["args"])
+            if isinstance(answer, dict) and answer.get("error"):
+                errors.append(f"{tid}: override {o['tool']} {o['args']} answers {answer['error']}")
+            elif placeholders(answer):
+                errors.append(f"{tid}: {o['tool']} answer still has placeholders {sorted(placeholders(answer))}")
+            elif o["tool"] == "get_partition_stats" and (problem := check_partition(answer)):
+                errors.append(f"{tid}: {o['args']} {problem}")
+        if "missing_ds" in params:
+            errors.extend(f"{tid}: {problem}" for problem in check_missing_runs(sim, params))
+    return errors
+
+
 def main():
     errors = []
-    lines = (DATA / "tickets/tickets.jsonl").read_text(encoding="utf-8").splitlines()
-    tickets = [json.loads(line) for line in lines if line.strip()]
+    tickets = read_lines("tickets/tickets.jsonl")
     fixes, incidents, world = read_json("tickets/fixes.json"), read_json("fixtures/incidents.json"), read_json("fixtures/world.json")
     kb_text = "\n".join(p.read_text(encoding="utf-8") for p in sorted((DATA / "knowledge").glob("*.md"))).lower()
 
@@ -78,45 +124,24 @@ def main():
         if t["created_at"] <= previous:
             errors.append(f"{tid}: created_at is not after the previous ticket")
         previous = t["created_at"]
+        errors.extend(ticket_errors(t, fixes, incidents, world))
+        if t["fix_key"] in fixes:
+            seen[t["family"]].append((tid, t["near_miss"], shift(t["created_at"])))
 
-        fix = fixes.get(t["fix_key"])
-        if not fix:
-            errors.append(f"{tid}: unknown fix_key {t['fix_key']}")
-            continue
-        if fix["family"] != t["family"] or fix["near_miss"] != t["near_miss"]:
-            errors.append(f"{tid}: family or near_miss disagrees with {t['fix_key']}")
-        if t["fix_key"] not in incidents:
-            errors.append(f"{tid}: no incidents.json entry for {t['fix_key']}")
-
-        params = t["params"]
-        needed = placeholders(fix) | placeholders(incidents.get(t["fix_key"], {}))
-        unresolved = needed - set(params) - {"ds_nodash"}
-        if unresolved:
-            errors.append(f"{tid}: unresolved placeholders {sorted(unresolved)}")
-        unused = set(params) - needed - {"ds"}
-        if unused:
-            errors.append(f"{tid}: params never used {sorted(unused)}")
-        for name, section in REFS.items():
-            if name in params and params[name] not in world[section]:
-                errors.append(f"{tid}: {name}={params[name]} is not in world.json {section}")
-        if "task_id" in params and "dag_id" in params and params["task_id"] not in world["dags"].get(params["dag_id"], {}).get("tasks", []):
-            errors.append(f"{tid}: task {params['task_id']} is not in {params['dag_id']}")
-        if params.get("ds", "9") > t["created_at"][:10]:
-            errors.append(f"{tid}: ds {params.get('ds')} is after the ticket date")
-        seen[t["family"]].append((tid, t["near_miss"], shift(t["created_at"])))
-
-        if not unresolved and t["fix_key"] in incidents:
-            sim = PipelineSim(t)
-            for o in sim.overrides:
-                answer = sim.call(o["tool"], o["args"])
-                if isinstance(answer, dict) and answer.get("error"):
-                    errors.append(f"{tid}: override {o['tool']} {o['args']} answers {answer['error']}")
-                elif placeholders(answer):
-                    errors.append(f"{tid}: {o['tool']} answer still has placeholders {sorted(placeholders(answer))}")
-                elif o["tool"] == "get_partition_stats" and (problem := check_partition(answer)):
-                    errors.append(f"{tid}: {o['args']} {problem}")
-            if "missing_ds" in params:
-                errors.extend(f"{tid}: {problem}" for problem in check_missing_runs(sim, params))
+    # Tickets outside the benchmark: unseen reports for the replay and the live demo.
+    extra = {"H": read_lines("tickets/holdouts.jsonl"), "L": read_lines("demo/live-tickets.jsonl")}
+    for prefix, rows in extra.items():
+        for n, t in enumerate(rows, 1):
+            tid = t.get("ticket_id", f"{prefix} line {n}")
+            missing = [f for f in VISIBLE + HIDDEN if f not in t]
+            if missing:
+                errors.append(f"{tid}: missing fields {missing}")
+                continue
+            if tid != f"{prefix}-{n:03d}":
+                errors.append(f"{tid}: expected {prefix}-{n:03d}")
+            if t["created_at"] <= tickets[-1]["created_at"]:
+                errors.append(f"{tid}: must come after the last benchmark ticket")
+            errors.extend(ticket_errors(t, fixes, incidents, world))
 
     for family, rows in seen.items():
         if rows[0][1]:
@@ -143,6 +168,7 @@ def main():
         main = [r for r in rows if not r[1]]
         runbook = "runbook" if family not in no_runbook else "no runbook"
         print(f"  {family:18} {len(main)} main + {len(rows) - len(main)} near-miss | first {main[0][0]} ({main[0][2]}) | {runbook}")
+    print(f"Outside the benchmark: {len(extra['H'])} holdouts, {len(extra['L'])} live demo tickets")
     for e in errors:
         print("ERROR", e)
     print("OK" if not errors else f"{len(errors)} error(s)")

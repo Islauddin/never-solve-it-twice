@@ -2,16 +2,26 @@
 
 **ContextCon · Challenge 02 · Agentic support**
 
-A dashboard goes blank. Airflow reports success. Last month, waiting longer would have helped. Today, the export arrived on time in the wrong folder. How should an agent know when the old fix will fail?
+Support desks solve the same data-pipeline incidents again and again, and each fix stays in one conversation. Never Solve It Twice gives a team of support agents one shared memory in Meko:
+- Every ticket starts with a Meko search.
+- A resolver checks any matching fix against read-only pipeline evidence.
+- A person approves before anything enters shared memory.
+- The next shift reuses the approved fix, with a trace back to where it came from.
 
-Never Solve It Twice gives the support team a shared memory in Meko. An agent searches before diagnosis, tests a candidate against read-only pipeline evidence and sends a proposal for review. The next shift can reuse the approved recovery or learn a different remedy from an escalation. Every reuse links back to its source.
+**Results (December 24: 45 synthetic tickets, three configurations of the same agents).**
+- On the 28 repeat tickets, Meko memory got 22 right, against 13 with runbooks only and 10 without Meko. It used 22% fewer tokens and 24% less time than runbooks only.
+- With Meko memory, repeats took 26% less time and 24% fewer tokens than first occurrences.
+- 9 approved reuses crossed agents.
+- None of the 7 look-alike tickets reused a wrong fix.
 
-On December 24, the desk got 22 of 28 repeat proposals right, compared with 13 using runbooks and ten without Meko. Repeats in the full configuration averaged 28.1 seconds, 39,078 tokens and 10.2 tool steps. First occurrences averaged 38.2 seconds, 51,295 tokens and 13.1 steps. A model graded the synthetic incidents and simulated reviewer corrections. Times end at proposal. We used an existing test index, filtering out previous incidents before prompting. Old materials could still affect rank.
+A model graded the proposals and played the reviewer. The [Limits](../README.md#limits) section covers that and the rest of the setup.
 
-## See the proof
+## See it
 
-- [Watch the captioned walkthrough](Never-Solve-It-Twice.mp4). The opening follows the December 21 replay.
-- [Inspect the December 24 evaluation](../eval/results/phase3/measurements.md), [review decisions](../eval/results/phase3/decisions.json) and [trace evidence for all 17 approved reuses](../eval/results/phase3/audit.md).
-- [Check the original replay](../eval/results/report-full-20261221T142907/audit.md) against Meko search evidence.
-- [Run the dashboard](../README.md#try-the-dashboard) without API keys and follow **Learn → Reuse → Exception**. Try the two unseen reports.
-- [Inspect the architecture](../docs/architecture.md) and [evaluation method](../docs/phase-3.md).
+- **Demo video:** [captioned walkthrough](Never-Solve-It-Twice.mp4)
+- **Run it yourself:** [the dashboard](../README.md#try-it) works without API keys.
+- **Inspect the evidence:**
+  - [December 24 measurements](../eval/results/phase3/measurements.md)
+  - [all 45 review decisions](../eval/results/phase3/decisions.json)
+  - [trace audit of every approved reuse](../eval/results/phase3/audit.md)
+- **Read how it works:** [architecture and Meko findings](../docs/architecture.md), [evaluation method](../docs/phase-3.md).

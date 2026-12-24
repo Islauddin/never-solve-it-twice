@@ -16,6 +16,7 @@ from pipeline_sim import PipelineSim
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "eval/results"
 FULL = "full-20261221T142907"
+LATEST, EARLIER = "December 24 run (latest)", "December 21 run"
 ARMS = {"full": "Meko memory", "kb": "Runbooks", "none": "No Meko"}
 STORY = {"T-002": "01   Learn", "T-024": "02   Reuse", "T-033": "03   Exception",
          "H-001": "04   Try A", "H-002": "05   Try B"}
@@ -79,7 +80,7 @@ def decision_browser(path):
     st.markdown(f"**Inspect the {len(records)} reviewed proposals · {len(reused)} approved reuses**")
     order = sorted(records, key=lambda tid: tid not in reused)
     tickets = read_tickets()
-    tid = st.selectbox("Phase 3 ticket", order, format_func=lambda t: f"{t} · {tickets[t]['subject']}")
+    tid = st.selectbox("Ticket", order, format_func=lambda t: f"{t} · {tickets[t]['subject']}")
     r = records[tid]
     st.caption(f"{r['agent_id']} · {r['route']} · {r['tool_steps']} steps · {r['llm_calls']} model calls · "
                f"{r['wall_ms']/1000:.1f} s · {r['status']}")
@@ -143,11 +144,11 @@ def metrics(rows):
 def benchmark():
     scorecard = RESULTS / "phase3/scorecard.json"
     if scorecard.exists():
-        version = st.radio("Evaluation", ["December 21 replay", "Phase 3 measurements"], horizontal=True,
+        version = st.radio("Evaluation", [LATEST, EARLIER], horizontal=True,
                            label_visibility="collapsed", key="benchmark-version")
-        if version == "Phase 3 measurements":
+        if version == LATEST:
             data = json.loads(scorecard.read_text(encoding="utf-8"))
-            st.subheader("Phase 3 measurements")
+            st.subheader("December 24 run · 45 tickets in three configurations")
             if "full" not in data["runs"]:
                 st.warning("Only completed configurations are shown. No shared-memory result is available for this run.")
             if data.get("scoped"):

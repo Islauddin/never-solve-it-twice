@@ -97,7 +97,8 @@ Turns are logged **after** the decision. The ticket goes in the turn's `input` a
 
 | Meko feature | Use | Notes |
 |---|---|---|
-| Datapack | One per evaluation (§6); `pipeline-support` is the dev sandbox | Free plan: 5 datapacks |
+| Datapack | One per evaluation (§6); `pipeline-support` is the dev sandbox | Free plan: 10 datapack creations in total, deleted ones included. The December 24 run had to reuse one (§6) |
+| Project | "Never Solve It Twice" files the evaluation datapacks (folder `evaluations`) and the sandbox (folder `sandbox`) | `project_stats` totals searches, conversations, artifacts and knowledge files across them |
 | Knowledge base | 9 docs: pipeline overview, 6 runbooks, SLA and escalation policy, re-run guide | Uploaded through a presigned S3 URL and indexed, once per datapack |
 | `context_search` | First call on every ticket: memory, knowledge base and past conversations at once, `limit=25`, `conversation_hit_distance=0.5` | `match_quality` and the top memory score are logged per ticket |
 | Memory (`memory_add`) | One memory per reviewed new fix, with `fix_id`, `family`, `ticket_id`, `proposal_id`, `run_id`, `approved_by`, `reviewer_type` and `source` in metadata | `source` distinguishes agent proposals, live corrections and simulated corrections |
@@ -108,7 +109,7 @@ Turns are logged **after** the decision. The ticket goes in the turn's `input` a
 | Decision traces (REST) | `GET .../messages/{id}/decision-trace` on the approval page: the memory and KB hits behind a turn, with the applied fix marked | Proves which fix an agent reused |
 | `track_token_usage` | The ticket's LLM tokens, recorded against its logged turn | Meko's own `token_savings` figures are flat estimates, so ours come from the LLM usage payloads |
 | Self-learning (`selflearning_*`) | Dashboard loads status, recent weak queries and shortfalls for a selected datapack. | Explicit verification is limited to live demo datapacks. See [the demo walkthrough](phase-2-demo.md). |
-| Postgres (AMP) | Not available to us: its REST endpoints return 404 (§8) | The store keeps to portable SQL |
+| Postgres (AMP) | Not available to us: its REST endpoints return 404 (§8). Access requested from Meko | The store keeps to portable SQL |
 
 ### Meko behaviour this design relies on (verified 2026-12-16)
 
@@ -156,6 +157,8 @@ The headline compares `kb` with `full`. It measures the combined effect of share
 
 **Clean state.** Each evaluation creates a fresh datapack (`datapack_create`) named `nsit-eval-<YYYYMMDD>-<4 hex>` (names are unique across the whole platform, hence the random suffix), uploads `data/knowledge/` and waits until every file is indexed. The arms run in the order `none`, `kb`, `full`; `kb` only reads, so `full` starts from an empty memory. The datapack is kept afterwards as evidence and for the demo. Forking isn't scriptable (the fork endpoints refuse API keys), and memory and conversation history can't be reliably cleared in place.
 
+One exception: on December 24, `datapack_create` failed with an internal error. So the `kb` and `full` arms ran in the existing `nsit-eval-20261221-ab92`, whose 9 indexed documents matched ours by checksum. The `full` arm used a filtering client, [eval/scoped.py](../eval/scoped.py), which passes the agents only that run's reviewed fixes and withholds past conversations and automatic observations. Older memories can still occupy search positions. [docs/phase-3.md](phase-3.md) has the details.
+
 **Ticket set** ([data/](../data/README.md)): 45 tickets from 2026-11-02 to 2026-12-15, in 10 families, in a fixed order that interleaves the families. A fictional company, Bramblecote Foods, provides one consistent world, and tickets refer back to earlier incidents the way real ones do.
 - 6 families have a runbook, so their first occurrence can be worked from the KB. The other 4 (`rate_limit`, `timezone_cutoff`, `extract_timeout`, `stale_report`) don't: the first occurrence has to be diagnosed with the tools or escalated to a person, whose fix then serves the repeats (objective 3).
 - Each fix depends on environment-specific details the generic runbook lacks: the schema file a DAG passes to BigQuery, a pinned secret version, an Airflow Variable, an unused read-only replica. That's what memory adds beyond the KB. The validator checks that the KB doesn't give away the 4 no-runbook fixes.
@@ -181,7 +184,7 @@ The headline compares `kb` with `full`. It measures the combined effect of share
 
 **Output:** `python eval/report.py` writes `eval/results/report-<full run id>/`: `results.csv`, `summary.md` (headline table for repeats, the table by ticket kind and arm, every reuse) and three charts (effort first-time against repeat; correct fixes by kind; tool steps per ticket in order).
 
-**Meko budget.** Free allowances are one-time totals: 500 context searches, 500 KB searches, 500 conversation turns, 5,000 memory adds. One evaluation uses about 45 KB searches, 45 context searches, 45 turns and 15-25 memory adds. Development used a 10-ticket subset.
+**Meko budget.** Free allowances are one-time totals. Meko doubled them in December, to 1,000 searches of each kind, 1,000 conversation turns and 10,000 memory adds. One evaluation uses about 45 KB searches, 45 context searches, 45 turns and 15-25 memory adds. Development used a 10-ticket subset.
 
 ## 7. LLM layer
 
@@ -191,20 +194,21 @@ The headline compares `kb` with `full`. It measures the combined effect of share
 - **Structured outputs:** `output_config.format` with a JSON schema for triage, proposals and the judge; the resolver gets its tools and the output format in the same request, and its last turn is the proposal. Tools use `strict: true` with `tool_choice: auto`.
 - **Refusals:** Haiku 5.5 has no server-side fallback, so a refusal stops the ticket with an error.
 - **Prompt caching:** system prompts and tool definitions are stable and cached. Cache reads are counted separately in the metrics.
-- **Cost control:** `agents.Usage.cost_usd` prices every request; `ticket_results` stores `cost_usd` (agents) and `judge_cost_usd`; `eval/run.py --budget-usd` stops before the next ticket once the cap is reached. A full three-arm evaluation of 45 tickets cost $0.87.
+- **Cost control:** `agents.Usage.cost_usd` prices every request; `ticket_results` stores `cost_usd` (agents) and `judge_cost_usd`; `eval/run.py --budget-usd` stops before the next ticket once the cap is reached. A full three-arm evaluation of 45 tickets cost $0.87 on December 21 and $0.73 on December 24.
 
 ## 8. Open items and findings
 
 | Item | Status |
 |---|---|
-| **Postgres (AMP)** | The AMP REST endpoints return 404 for our datapacks, though the Free plan lists a 0.5 vCPU Postgres endpoint. To check: the Meko portal or Discord. Until then the store runs on SQLite with portable SQL |
-| Self-learning | Not used yet: `selflearning_status` and `query_log` could show search quality per ticket |
-| One run per configuration | Two versions scored 27/28 and 23/28 correct repeats. Context selection changed between runs, so repeat each configuration before estimating variability. |
+| **Postgres (AMP)** | The AMP REST endpoints return 404 for our datapacks, and the portal shows no database option on any plan. Access requested from Meko. Until then the store runs on SQLite with portable SQL |
+| Self-learning | In the dashboard ([app/learning.py](../app/learning.py)): status, weak queries, shortfalls and an explicit replay for a selected datapack. Not part of the measured runs |
+| One run per configuration | Three versions scored 27/28, 23/28 and 22/28 correct repeats. The code changed between runs, so repeat each configuration before estimating variability |
 
 ### Findings from the spikes and runs (newest first)
 
 | Question | Finding | Design consequence |
 |---|---|---|
+| December 24 run (45 tickets, `nsit-eval-20261221-ab92`, filtering client) | Repeats, full against kb: correct 22/28 against 13/28, tokens 39.1k against 50.0k (−22%), time 28.1 s against 36.8 s (−24%), steps 10.2 against 13.3. Look-alikes 6/7 with no wrong reuse. 17 approved reuses, 9 of them across agents. The inventory path fell back to the specialist on T-013, T-024 and T-044, and withheld all three late-file fixes on T-033 | The README headline. Method, caveats and the decision browser: [docs/phase-3.md](phase-3.md) |
 | Final evaluation (45 tickets, `nsit-eval-20261221-69cb`) | Repeats, full against kb: correct 27/28 against 13/28, steps 8.2 against 12.8, cost per correct fix 6.7 against 9.6 m$; but tokens 63.6k against 45.2k (+41%) and cost per ticket +45%. First-time tickets in full: 107k tokens against 48k. With `limit=25`, about 10 of the 23 curated fixes reach every request (20k characters for T-040, 2 of them in its family, ranked 1st and 2nd), so a request averages 13.4k tokens against 7.2k in kb. The known-fix lane opens on any curated fix, so 7 of 10 first-time tickets spent 8 resolver steps before the specialist. Near-miss: 4/7 against 5/7, one wrong reuse | Triage sees every returned fix in short form (signature and lesson). The other agents get in full only the fixes in triage's family or marked as applying (at most 3) plus the best-scoring one, and the known-fix lane opens only for those. **Rerun of the Meko arm** (`nsit-eval-20261221-7bfa`): repeat tokens 43.7k against 45.2k in kb (-3%), first-time 69k, cost per correct fix 6.1 against 9.6 m$, correct 23/28 (3 of the 5 misses applied the right fix but left out a step), near-miss 5/7 with no wrong reuse |
 | `memory_add` on a similar fix | Text is stored verbatim. Every call is an `ADD`, even an exact duplicate. `metadata` (with `fix_id`) comes back in `memory_search` and `context_search` hits | The curator deduplicates: a memory only for a new approved fix. A reuse is counted in `fixes.times_reused`, not written again. Memory text format: `Fix <fix_id> (<family>): <signature>. Root cause: ... Fix: ...` |
 | `memory_promote` | The memory leaves mem0 and becomes a KB chunk with its text and `metadata_filters = {source: memory, agent_id, memory_id}`, but not our metadata. Its vector distance to a near-identical query was 0.99 (a keyword-only hit), so the KB cut-off in `context_search` drops it | No promotion during measured runs: a promoted fix would vanish from recall. After a run, fixes that were reused and approved again are promoted, giving the collective-memory view in the portal. `fix_id` stays recoverable from the text and from `memory_id` |
@@ -225,14 +229,24 @@ meko_client.py        # MCP client for Meko
 store.py              # SQLite store (portable SQL)
 pipeline_sim.py       # the 15 simulated pipeline tools over data/fixtures/
 agents.py             # triage, resolver, specialist and judge on the Messages API; token accounting
-orchestrator.py       # one ticket end to end per arm, the decision, gated write-back to Meko
+orchestrator.py       # one ticket end to end per arm, source checks, the decision, gated write-back
+inventory.py          # read-only evidence checks and reuse conditions for missing inventory snapshots
+writeback.py          # delivery checkpoints to Meko and recovery after an uncertain write
 eval/run.py           # creates the eval datapack, uploads the KB, runs the arms (retries network errors)
+eval/scoped.py        # the December 24 full arm in an existing datapack, with only that run's fixes
 eval/report.py        # results.csv, summary.md and three charts for a none/kb/full trio
+eval/scorecard.py     # measurements.md, scorecard.json and decision records for one comparison store
+eval/audit.py         # offline check of approved reuses against the exported Meko traces
+eval/traces.py        # exports the trace projection from Meko's REST API
+eval/probe.py         # two live searches for the unseen inventory reports
+eval/package.py       # builds a portable ZIP from an allowlist (not committed)
 eval/promote.py       # after a run: promote fixes reused and re-approved into collective memory
-eval/validate_data.py # checks the dataset
-tests/                # offline tests (stub agents, fake Meko)
+eval/validate_data.py # checks the dataset, the holdouts and the live demo tickets
+tests/                # offline tests (stub agents, fake Meko, Streamlit test harness)
 app/approve.py        # Streamlit approval page: run the agents live, approve or correct, see Meko's trace
+app/dashboard.py      # offline replay and benchmark, live desk, self-learning (app/replay.py, app/learning.py)
 data/knowledge/       # 9 docs uploaded to the KB: overview, runbooks, policy, re-run guide
-data/tickets/         # tickets.jsonl (45 tickets) and fixes.json (17 root causes)
+data/tickets/         # tickets.jsonl (45 tickets), holdouts.jsonl (2) and fixes.json (17 root causes)
 data/fixtures/        # world.json (pipeline state) and incidents.json (per-fix overrides)
+data/demo/            # live-tickets.jsonl: 2 unseen tickets for a live demo, outside every benchmark
 ```

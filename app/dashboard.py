@@ -85,7 +85,8 @@ header()
 page = st.segmented_control("Workspace", ["Ticket replay", "Benchmark", "Live desk", "Self-learning"],
                             default="Ticket replay", label_visibility="collapsed", width="stretch", required=True)
 if page in {"Ticket replay", "Benchmark"}:
-    st.caption("SAVED EVIDENCE    ·    Synthetic incidents    ·    Simulated reviews    ·    Offline")
+    st.caption(("RECORDED DECEMBER 21 RUN" if page == "Ticket replay" else "SAVED EVIDENCE")
+               + "    ·    Synthetic incidents    ·    Simulated reviews    ·    Offline")
     if page == "Ticket replay":
         replay()
     else:

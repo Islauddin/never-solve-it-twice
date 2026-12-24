@@ -8,11 +8,15 @@ Start in the repository root with `python -m streamlit run app/dashboard.py`. Th
 2. Select **Reuse**, then **Read the source fix**. The US resolver cited the specialist’s fix on T-024. Compare the tool steps, time and correctness across the three configurations.
 3. Select **Exception**. The December 7 export landed at 08:19 UTC in a directory missing the `dt=` prefix. The watched path was still empty at 11:00 UTC. The EU resolver ruled out FIX-002. The retrieval band was high even though the old fix would fail.
 4. Try each new report under **Try A** and **Try B**. Predict whether the late-file condition passes and inspect the evidence. These exercises run the current simulator locally. They have no saved model score or live search result.
-5. In **Benchmark**, switch between repeats, incidents without a dedicated runbook and look-alikes. The data comes from [the December 21 report](../eval/results/report-full-20261221T142907/summary.md). The report predates the new inventory checks. Model reviews and simulated corrections are identified separately from agent-to-agent transfers.
+5. **Benchmark** opens on the December 24 run ([measurements](../eval/results/phase3/measurements.md)).
+   - Switch to the December 21 run to filter repeats, incidents without a dedicated runbook and look-alikes ([report](../eval/results/report-full-20261221T142907/summary.md)). That report predates the new inventory checks.
+   - Both views count model reviews and simulated corrections separately from agent-to-agent transfers.
 
 ## Demonstrate live learning
 
 Set `MEKO_API_KEY` and `ANTHROPIC_API_KEY` in the local `.env`. Run the app locally with trusted reviewers. Anyone with access to the live controls can use the configured account.
+
+Without a free datapack slot, use the approval page instead: `python -m streamlit run app/approve.py`. On an existing evaluation datapack, run the unseen tickets L-001 to L-003 from the end of the ticket list. [docs/phase-3.md](phase-3.md#three-unseen-tickets-for-a-live-demo) has their rehearsal results.
 
 **Live desk** lists only demo datapacks created by this dashboard. Creating one requires an available Meko datapack slot and uploads the nine project documents. No source tickets or answers are seeded. If indexing is interrupted, reopen the view and use **Resume setup**. The dashboard records demo history in `.desk/live.db`. Keep that file for future sessions so the desk can authenticate the sources returned by Meko.
 

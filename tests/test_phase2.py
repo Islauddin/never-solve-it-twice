@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import agents  # noqa: E402
-from app.replay import read_tickets  # noqa: E402
+from app.replay import EARLIER, LATEST, read_tickets  # noqa: E402
 from inventory import RULES, inspect_inventory  # noqa: E402
 from orchestrator import Desk  # noqa: E402
 from pipeline_sim import PipelineSim  # noqa: E402
@@ -221,9 +221,22 @@ class DashboardTests(unittest.TestCase):
                 self.assertTrue(ui.success)
         ui.segmented_control[0].set_value("Benchmark").run()
         self.assertFalse(ui.exception)
+        # Opens on the latest run, the README headline: 22 of 28 repeats correct with Meko memory.
+        self.assertEqual(ui.radio(key="benchmark-version").value, LATEST)
+        self.assertIn("22/28", ui.dataframe[0].value["Correct"].tolist())
+        ui.radio(key="benchmark-version").set_value(EARLIER).run()
+        self.assertFalse(ui.exception)
         self.assertEqual(ui.metric[0].value, "22")
         ui.radio(key="ticket-group").set_value("No dedicated runbook").run()
         self.assertEqual(ui.dataframe[0].value["Correct"].tolist(), ["9/10", "2/10", "2/10"])
+
+    def test_live_demo_tickets_follow_the_benchmark(self):
+        from app.approve import LIVE, TICKETS as listed
+        ids = [t["ticket_id"] for t in listed]
+        self.assertTrue(LIVE and all(t["ticket_id"].startswith("L-") for t in LIVE))
+        self.assertEqual(ids[-len(LIVE):], [t["ticket_id"] for t in LIVE])
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertNotIn("L-001", TICKETS)  # the replay and the benchmark never see them
 
     def test_learning_requires_explicit_replay_and_keeps_datapacks_separate(self):
         from streamlit.testing.v1 import AppTest
