@@ -3,6 +3,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +34,26 @@ def placeholders(obj):
 
 def shift(created_at):
     return "eu" if int(created_at[11:13]) < 12 else "us"
+
+
+def check_partition(stats):
+    rows, keys = stats["row_count"], stats["distinct_keys"]
+    if not 0 <= keys <= rows:
+        return f"{keys} distinct keys for {rows} rows"
+    if not stats["partition_exists"] and (rows or stats.get("last_modified")):
+        return "absent partition has data or a modification time"
+
+
+def check_missing_runs(sim, params):
+    day = date.fromisoformat(params["last_good_ds"]) + timedelta(days=1)
+    end = date.fromisoformat(params["ds"])
+    while day <= end:
+        ds = day.isoformat()
+        run = sim.call("get_dag_run", {"dag_id": "finance_revenue_mart", "ds": ds})
+        part = sim.call("get_partition_stats", {"table": "reporting.daily_revenue", "ds": ds})
+        if "state" not in run or run["state"] is not None or part.get("partition_exists") is not False:
+            yield f"paused mart has a run or partition for {ds}"
+        day += timedelta(days=1)
 
 
 def main():
@@ -92,6 +113,10 @@ def main():
                     errors.append(f"{tid}: override {o['tool']} {o['args']} answers {answer['error']}")
                 elif placeholders(answer):
                     errors.append(f"{tid}: {o['tool']} answer still has placeholders {sorted(placeholders(answer))}")
+                elif o["tool"] == "get_partition_stats" and (problem := check_partition(answer)):
+                    errors.append(f"{tid}: {o['args']} {problem}")
+            if "missing_ds" in params:
+                errors.extend(f"{tid}: {problem}" for problem in check_missing_runs(sim, params))
 
     for family, rows in seen.items():
         if rows[0][1]:

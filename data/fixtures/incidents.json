@@ -13,7 +13,7 @@
       {"tool": "get_table_schema", "args": {"table": "{table}"}, "response": {"$baseline": true, "$remove_columns": ["{column}"]}},
       {"tool": "read_gcs_object", "args": {"path": "{schema_object}"}, "response": {"$baseline": true, "$remove_columns": ["{column}"]}},
       {"tool": "get_source_columns", "args": {"source": "{source}"}, "response": {"$baseline": true, "$add_columns": [["{column}", "{column_source_type}"]], "$merge": {"recent_changes": [{"date": "{change_date}", "change": "Added column {column} {column_source_type} NULL"}]}}},
-      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}}
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null}}}
     ]
   },
   "F01b": {
@@ -39,8 +39,8 @@
         "INFO - (35 more pokes, object not found)",
         "ERROR - Sensor has timed out; run duration of 10800 seconds exceeds the specified timeout of 10800.",
         "INFO - soft_fail is set: marking task as SKIPPED"]}},
-      {"tool": "get_partition_stats", "args": {"table": "erp_raw.inventory_snapshots", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}},
-      {"tool": "get_partition_stats", "args": {"table": "reporting.inventory_health", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}},
+      {"tool": "get_partition_stats", "args": {"table": "erp_raw.inventory_snapshots", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null}}},
+      {"tool": "get_partition_stats", "args": {"table": "reporting.inventory_health", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null}}},
       {"tool": "get_erp_job_history", "args": {"job_name": "INV_SNAPSHOT_EXPORT"}, "response": {"job_name": "INV_SNAPSHOT_EXPORT", "runs": [{"for_ds": "{ds}", "scheduled_utc": "08:00", "started_utc": "{export_started}", "finished_utc": "{arrived_at}", "status": "Succeeded", "message": "{delay_reason}"}, {"for_ds": "each of the six days before", "scheduled_utc": "08:00", "finished_utc": "between 08:15 and 08:25", "status": "Succeeded"}]}}
     ],
     "gcs": {"add": [{"name": "gs://bcf-erp-landing/inventory/dt={ds}/inventory_{ds_nodash}.parquet", "updated": "{arrived_at}", "size": 18734112}]}
@@ -54,7 +54,7 @@
         "INFO - (35 more pokes, object not found)",
         "ERROR - Sensor has timed out; run duration of 10800 seconds exceeds the specified timeout of 10800.",
         "INFO - soft_fail is set: marking task as SKIPPED"]}},
-      {"tool": "get_partition_stats", "args": {"table": "erp_raw.inventory_snapshots", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}},
+      {"tool": "get_partition_stats", "args": {"table": "erp_raw.inventory_snapshots", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null}}},
       {"tool": "get_erp_job_history", "args": {"job_name": "INV_SNAPSHOT_EXPORT"}, "response": {"job_name": "INV_SNAPSHOT_EXPORT", "runs": [{"for_ds": "{ds}", "scheduled_utc": "08:00", "started_utc": "08:00", "finished_utc": "{arrived_at}", "status": "Succeeded", "output": "{wrong_prefix}inventory_{ds_nodash}.parquet", "message": "export path template edited by the ERP administrator on {change_date}"}, {"for_ds": "each of the six days before", "finished_utc": "between 08:15 and 08:25", "status": "Succeeded", "output": "gs://bcf-erp-landing/inventory/dt=<ds>/inventory_<ds_nodash>.parquet"}]}}
     ],
     "gcs": {
@@ -96,7 +96,7 @@
       {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "invalid", "message": "Error while reading data, error message: Could not parse '{bad_value}' as NUMERIC for field {column} (position {position})"}, "configuration": {"load": {"sourceUris": ["{landing_file}"], "sourceFormat": "CSV", "destinationTable": "bcf-analytics:{table}", "writeDisposition": "WRITE_APPEND", "maxBadRecords": 0}}}},
       {"tool": "sample_values", "args": {"target": "{source_view}", "column": "{column}"}, "response": {"target": "{source_view}", "column": "{column}", "ds": "{ds}", "values_by_company_code": {"1000": ["{good_value}", "1,284.50", "96.00"], "2000": ["{bad_value}", "45,00", "12.980,75"]}, "rows_that_dont_parse_as_numbers": "{bad_count}"}},
       {"tool": "get_source_columns", "args": {"source": "{source_view}"}, "response": {"$baseline": true, "$merge": {"recent_changes": [{"date": "{change_date}", "change": "ERP patch: {column} is now formatted with each company's culture, FORMAT({column}, 'N2', culture); company 2000 uses de-DE"}]}}},
-      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}}
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null}}}
     ]
   },
   "F05b": {
@@ -110,12 +110,12 @@
       {"tool": "get_job_error", "args": {"job_id": "{job_id}"}, "response": {"job_id": "{job_id}", "state": "DONE", "errorResult": {"reason": "invalid", "message": "Error while reading data, error message: Could not parse 'N/A' as NUMERIC for field {column} (position {position})"}, "configuration": {"load": {"sourceUris": ["{landing_file}"], "sourceFormat": "CSV", "destinationTable": "bcf-analytics:{table}", "writeDisposition": "WRITE_APPEND", "maxBadRecords": 0}}}},
       {"tool": "sample_values", "args": {"target": "{source_view}", "column": "{column}"}, "response": {"target": "{source_view}", "column": "{column}", "ds": "{ds}", "values_by_invoice_type": {"STANDARD": ["{good_value}", "102.76", "7,68"], "{invoice_type}": ["N/A"]}, "rows_that_dont_parse_as_numbers": "{bad_count}", "note": "'7,68' is a company 2000 row; the extract already converts company 2000's de-DE amounts"}},
       {"tool": "get_source_columns", "args": {"source": "{source_view}"}, "response": {"$baseline": true, "$merge": {"recent_changes": [{"date": "{change_date}", "change": "New invoice type {invoice_type} (tax-exempt services); the view shows {column} as 'N/A' for it"}]}}},
-      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0}}}
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null}}}
     ]
   },
   "F06": {
     "calls": [
-      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"row_count": "{rows}", "typical_rows_per_day": "{typical_rows}", "ts_column": "{ts_column}", "min_ts": "{min_ts}", "max_ts": "{max_ts}"}}},
+      {"tool": "get_partition_stats", "args": {"table": "{table}", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"row_count": "{rows}", "distinct_keys": "{rows}", "typical_rows_per_day": "{typical_rows}", "ts_column": "{ts_column}", "min_ts": "{min_ts}", "max_ts": "{max_ts}"}}},
       {"tool": "get_task_log", "args": {"dag_id": "{dag_id}", "task_id": "{task_id}", "ds": "{ds}"}, "response": {"lines": [
         "INFO - Extract window: @window_start={ds}T00:00:00 @window_end={next_ds}T00:00:00 (data_interval, UTC)",
         "INFO - Running: SELECT ... FROM {source} WHERE {ts_column} >= @window_start AND {ts_column} < @window_end",
@@ -208,9 +208,11 @@
   },
   "F10b": {
     "calls": [
+      {"tool": "get_dag_run", "args": {"dag_id": "finance_revenue_mart", "ds": "{first_missing_ds}"}, "response": {"dag_id": "finance_revenue_mart", "ds": "{first_missing_ds}", "state": null, "message": "No DAG run exists for this ds"}},
       {"tool": "get_dag_run", "args": {"dag_id": "finance_revenue_mart", "ds": "{ds}"}, "response": {"dag_id": "finance_revenue_mart", "ds": "{ds}", "state": null, "message": "No DAG run exists for this ds"}},
       {"tool": "get_dag_config", "args": {"dag_id": "finance_revenue_mart"}, "response": {"$baseline": true, "$merge": {"is_paused": true, "paused_at": "{paused_since}", "paused_by": "{paused_by}"}}},
-      {"tool": "get_partition_stats", "args": {"table": "reporting.daily_revenue", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "latest_partition": "{last_good_ds}"}}}
+      {"tool": "get_partition_stats", "args": {"table": "reporting.daily_revenue", "ds": "{first_missing_ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null, "latest_partition": "{last_good_ds}"}}},
+      {"tool": "get_partition_stats", "args": {"table": "reporting.daily_revenue", "ds": "{ds}"}, "response": {"$baseline": true, "$merge": {"partition_exists": false, "row_count": 0, "distinct_keys": 0, "last_modified": null, "latest_partition": "{last_good_ds}"}}}
     ]
   }
 }

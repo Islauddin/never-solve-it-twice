@@ -1,0 +1,25 @@
+{
+  "run_id": "full-20261221T121454",
+  "recorded_at": "2026-12-24T08:21:06+00:00",
+  "method": "Live Meko retrieval with retrospective simulator checks. No model proposal or decision.",
+  "results": [
+    {
+      "ticket_id": "H-001",
+      "search_ms": 2031,
+      "band": "mid",
+      "returned": 25,
+      "steps": 5,
+      "condition": "late",
+      "inventory_sources": []
+    },
+    {
+      "ticket_id": "H-002",
+      "search_ms": 2059,
+      "band": "mid",
+      "returned": 25,
+      "steps": 5,
+      "condition": "misfiled",
+      "inventory_sources": []
+    }
+  ]
+}

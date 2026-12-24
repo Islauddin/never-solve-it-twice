@@ -5,7 +5,6 @@
 import json
 import re
 import sys
-import tempfile
 import threading
 import uuid
 from pathlib import Path
@@ -32,6 +31,7 @@ class FakeMeko:
                                   "metadata": json.loads(args["metadata"])})
             return {"results": [{"id": mid, "event": "ADD"}]}
         return {"conversation_create": {"id": uuid.uuid4().hex},
+                "memory_search": {"results": list(self.memories)},
                 "context_search": {"results": {"memory": list(self.memories), "knowledge_base": [],
                                                "conversation": {"hits": [], "thread": []}}, "match_quality": "mid"},
                 "conversation_add_message": {"message_id": uuid.uuid4().hex}}.get(tool, {})
@@ -59,9 +59,23 @@ def fake_judge(proposal, reference, usage):
 
 
 def new_store(run_id, datapack_id="dp-test"):
-    store = Store(Path(tempfile.mkdtemp()) / "t.db")
+    store = Store(":memory:")
     store.upsert("runs", {"run_id": run_id, "arm": run_id.split("-")[0], "datapack_id": datapack_id, "started_at": "now"})
     return store
+
+
+def seed_fix(store, meko, n, family, author, score):
+    """A prior approved decision in the same datapack, in the original evaluation format."""
+    fid, tid = f"FIX-{n:03d}", f"prior-{n}"
+    text = f"Fix {fid} ({family}): sig. Lesson: general. This case: details {n}"
+    store.upsert("runs", {"run_id": "prior", "arm": "full", "datapack_id": meko.defaults["datapack_id"], "started_at": "then"})
+    store.upsert("proposals", {"proposal_id": "prior:" + tid, "run_id": "prior", "ticket_id": tid, "agent_id": author,
+                               "status": "approved", "created_at": "then"})
+    store.upsert("decisions", {"proposal_id": "prior:" + tid, "decision": "approved", "decided_by": "reviewer", "decided_at": "then"})
+    store.upsert("fixes", {"run_id": "prior", "fix_id": fid, "source_ticket_id": tid, "learned_by": author,
+                           "family": family, "memory_id": f"m{n}", "text": text})
+    meko.memories.append({"id": f"m{n}", "memory": text, "agent_id": author, "score": score,
+                          "metadata": {"fix_id": fid, "family": family, "run_id": "prior", "ticket_id": tid, "approved_by": "reviewer"}})
 
 
 def test_learn_reuse_and_near_miss():
@@ -108,10 +122,9 @@ def test_known_fix_lane_hands_over_to_specialist():
                 "confidence": "high" if specialist else "medium"}
 
     agents.triage, agents.resolve, agents.judge = fake_triage, resolve, fake_judge
-    meko = FakeMeko()
-    meko.memories.append({"id": "m1", "memory": "Fix FIX-001 (schema_drift): ...", "agent_id": "resolver_eu", "score": 0.5,
-                          "metadata": {"fix_id": "FIX-001", "family": "schema_drift"}})
-    row = Desk("full", "full-lane", new_store("full-lane"), meko).handle(TICKETS["T-008"], 2)
+    meko, store = FakeMeko(), new_store("full-lane")
+    seed_fix(store, meko, 1, "schema_drift", "resolver_eu", 0.5)
+    row = Desk("full", "full-lane", store, meko).handle(TICKETS["T-008"], 2)
     assert calls == [("resolver_us", False, 8, False), ("specialist", True, None, True)], calls
     assert row["route"] == "resolver>specialist" and row["agent_id"] == "specialist"
 
@@ -129,11 +142,10 @@ def test_agents_get_only_relevant_fixes():
         return fake_resolve(agent, text, brief, sim, usage)
 
     agents.triage, agents.resolve, agents.judge = triage, resolve, fake_judge
-    meko = FakeMeko()
+    meko, store = FakeMeko(), new_store("full-filter")
     for i, (family, score) in enumerate([("late_file", 0.7), ("rate_limit", 0.6), ("type_cast", 0.5)], 1):
-        meko.memories.append({"id": f"m{i}", "memory": f"Fix FIX-00{i} ({family}): sig. Lesson: general. This case: details {i}",
-                              "agent_id": "specialist", "score": score, "metadata": {"fix_id": f"FIX-00{i}", "family": family}})
-    row = Desk("full", "full-filter", new_store("full-filter"), meko).handle(TICKETS["T-001"], 1)   # triage: schema_drift
+        seed_fix(store, meko, i, family, "specialist", score)
+    row = Desk("full", "full-filter", store, meko).handle(TICKETS["T-001"], 1)   # triage: schema_drift
     assert [s[0] for s in seen] == ["triage", "specialist"] and row["route"] == "specialist"
     assert seen[0][1].count("- FIX-00") == 3 and "This case" not in seen[0][1]      # triage: every fix, short form
     assert "FIX-001" in seen[1][1] and "details 1" in seen[1][1]                    # the best-scoring fix, in full

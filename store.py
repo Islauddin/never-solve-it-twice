@@ -1,7 +1,6 @@
 """Runs, proposals, decisions, learned fixes and per-ticket metrics.
 
-SQLite for now. The SQL is kept to what Postgres also accepts, so moving to Meko's Postgres (AMP)
-only changes connect() and the parameter style.
+SQLite stores the approval history and durable Meko delivery checkpoints.
 """
 import sqlite3
 from pathlib import Path
@@ -10,6 +9,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     run_id TEXT PRIMARY KEY, arm TEXT NOT NULL, datapack_id TEXT, model TEXT,
     ticket_ids TEXT, started_at TEXT NOT NULL, finished_at TEXT);
+CREATE TABLE IF NOT EXISTS run_configs (
+    run_id TEXT PRIMARY KEY, config TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS proposals (
     proposal_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, ticket_id TEXT NOT NULL, agent_id TEXT NOT NULL,
     triage TEXT, proposal TEXT, conversation_id TEXT, route TEXT, root_cause TEXT, actions TEXT, reused_fix_id TEXT, escalate_to TEXT, confidence TEXT,
@@ -17,6 +18,15 @@ CREATE TABLE IF NOT EXISTS proposals (
 CREATE TABLE IF NOT EXISTS decisions (
     proposal_id TEXT PRIMARY KEY, decided_by TEXT NOT NULL, decision TEXT NOT NULL,
     fix_text TEXT, note TEXT, decided_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS proposal_context (
+    proposal_id TEXT PRIMARY KEY, datapack_id TEXT, returned_ids TEXT NOT NULL, shown_ids TEXT NOT NULL,
+    cited_fix_id TEXT, source_run_id TEXT, source_memory_id TEXT);
+CREATE TABLE IF NOT EXISTS proposal_checks (
+    proposal_id TEXT PRIMARY KEY, inventory_kind TEXT, finding TEXT NOT NULL, withheld TEXT NOT NULL,
+    timings TEXT NOT NULL, review_block TEXT);
+CREATE TABLE IF NOT EXISTS writebacks (
+    proposal_id TEXT PRIMARY KEY, stage TEXT NOT NULL, fix_id TEXT NOT NULL,
+    payload TEXT NOT NULL, message_id TEXT);
 CREATE TABLE IF NOT EXISTS fixes (
     run_id TEXT NOT NULL, fix_id TEXT NOT NULL, fix_key TEXT, family TEXT, source_ticket_id TEXT, learned_by TEXT,
     memory_id TEXT, text TEXT, times_reused INTEGER NOT NULL DEFAULT 0, promoted INTEGER NOT NULL DEFAULT 0,
@@ -37,12 +47,24 @@ KEYS = {"runs": ["run_id"], "proposals": ["proposal_id"], "decisions": ["proposa
 
 
 class Store:
+    @classmethod
+    def readonly(cls, path):
+        """Read a frozen benchmark without migrating its schema or creating a missing file."""
+        store = cls.__new__(cls)
+        store.db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+        store.db.row_factory = sqlite3.Row
+        return store
+
     def __init__(self, path=Path(__file__).resolve().parent / "eval/results/store.db"):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         # Streamlit runs each rerun in a new thread while the session keeps this connection; its calls are sequential.
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+
+    def insert(self, table, row):
+        """Insert once inside a 'with store.db' transaction. Never overwrite a previous decision."""
+        self.db.execute(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({', '.join(':' + c for c in row)})", row)
 
     def upsert(self, table, row):
         cols, keys = list(row), KEYS[table]

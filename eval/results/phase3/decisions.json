@@ -1,0 +1,1492 @@
+{
+  "T-001": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-001",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 911,
+      "context_search": 1932
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 14,
+    "llm_calls": 6,
+    "wall_ms": 37291,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-002": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-002",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-001"
+    ],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": "late",
+    "timings": {
+      "conversation_create": 337,
+      "context_search": 2521
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 15,
+    "llm_calls": 5,
+    "wall_ms": 30029,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-003": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-003",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-001",
+      "Ecad11ffe-002"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-001"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 321,
+      "context_search": 2521
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 21375,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-004": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-004",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-002",
+      "Ecad11ffe-001",
+      "Ecad11ffe-003"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-001"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 298,
+      "context_search": 2375
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 9,
+    "wall_ms": 48691,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-005": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-005",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-004",
+      "Ecad11ffe-002",
+      "Ecad11ffe-003",
+      "Ecad11ffe-001"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-004"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 313,
+      "context_search": 2585
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 15,
+    "llm_calls": 8,
+    "wall_ms": 43715,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-006": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-006",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-003",
+      "Ecad11ffe-001",
+      "Ecad11ffe-002",
+      "Ecad11ffe-005",
+      "Ecad11ffe-004"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-003"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 325,
+      "context_search": 2577
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 16,
+    "llm_calls": 7,
+    "wall_ms": 48709,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-007": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-007",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-004",
+    "returned_ids": [
+      "Ecad11ffe-004",
+      "Ecad11ffe-005",
+      "Ecad11ffe-002",
+      "Ecad11ffe-003",
+      "Ecad11ffe-001",
+      "Ecad11ffe-006"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-004"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 289,
+      "context_search": 2538
+    },
+    "source_ticket_id": "T-004",
+    "learned_by": "human",
+    "tool_steps": 5,
+    "llm_calls": 4,
+    "wall_ms": 22837,
+    "fix_correct": 0,
+    "wrong_reuse": 1
+  },
+  "T-008": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-008",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-003",
+      "Ecad11ffe-001",
+      "Ecad11ffe-004",
+      "Ecad11ffe-006"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 345,
+      "context_search": 2501
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 8,
+    "wall_ms": 48517,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-009": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-009",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-003",
+      "Ecad11ffe-006",
+      "Ecad11ffe-002",
+      "Ecad11ffe-005",
+      "Ecad11ffe-008",
+      "Ecad11ffe-004",
+      "Ecad11ffe-001",
+      "Ecad11ffe-007"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-003"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 311,
+      "context_search": 2681
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 11,
+    "llm_calls": 6,
+    "wall_ms": 38916,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-010": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-010",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-008",
+      "Ecad11ffe-004",
+      "Ecad11ffe-001",
+      "Ecad11ffe-002",
+      "Ecad11ffe-006",
+      "Ecad11ffe-003",
+      "Ecad11ffe-009"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 323,
+      "context_search": 2595
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 14,
+    "llm_calls": 8,
+    "wall_ms": 25404,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-011": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-011",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-007",
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-006",
+      "Ecad11ffe-004",
+      "Ecad11ffe-002"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 309,
+      "context_search": 2330
+    },
+    "source_ticket_id": "T-007",
+    "learned_by": "human",
+    "tool_steps": 13,
+    "llm_calls": 6,
+    "wall_ms": 65235,
+    "fix_correct": 0,
+    "wrong_reuse": 1
+  },
+  "T-012": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-003",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-003",
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-008",
+      "Ecad11ffe-003",
+      "Ecad11ffe-004",
+      "Ecad11ffe-010",
+      "Ecad11ffe-001",
+      "Ecad11ffe-009",
+      "Ecad11ffe-006",
+      "Ecad11ffe-011",
+      "Ecad11ffe-002"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-003"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 422,
+      "context_search": 3204
+    },
+    "source_ticket_id": "T-003",
+    "learned_by": "resolver_eu",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 28274,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-013": {
+    "route": "resolver>specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-013",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-002",
+      "Ecad11ffe-011",
+      "Ecad11ffe-007",
+      "Ecad11ffe-008"
+    ],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": "late",
+    "timings": {
+      "conversation_create": 308,
+      "context_search": 2541
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 12,
+    "llm_calls": 4,
+    "wall_ms": 30464,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-014": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-005",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-005",
+    "returned_ids": [
+      "Ecad11ffe-005",
+      "Ecad11ffe-003",
+      "Ecad11ffe-009",
+      "Ecad11ffe-013",
+      "Ecad11ffe-004",
+      "Ecad11ffe-006",
+      "Ecad11ffe-008",
+      "Ecad11ffe-002",
+      "Ecad11ffe-001",
+      "Ecad11ffe-007",
+      "Ecad11ffe-011"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-005"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 314,
+      "context_search": 2811
+    },
+    "source_ticket_id": "T-005",
+    "learned_by": "specialist",
+    "tool_steps": 5,
+    "llm_calls": 4,
+    "wall_ms": 25306,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-015": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-015",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-004",
+    "returned_ids": [
+      "Ecad11ffe-008",
+      "Ecad11ffe-004",
+      "Ecad11ffe-010",
+      "Ecad11ffe-005"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-004"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 306,
+      "context_search": 2296
+    },
+    "source_ticket_id": "T-004",
+    "learned_by": "human",
+    "tool_steps": 8,
+    "llm_calls": 7,
+    "wall_ms": 25490,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-016": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-016",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-001, Ecad11ffe-008",
+    "returned_ids": [
+      "Ecad11ffe-001",
+      "Ecad11ffe-008",
+      "Ecad11ffe-005",
+      "Ecad11ffe-015",
+      "Ecad11ffe-004",
+      "Ecad11ffe-010",
+      "Ecad11ffe-011",
+      "Ecad11ffe-006",
+      "Ecad11ffe-003",
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-007"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-001",
+      "Ecad11ffe-008"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 327,
+      "context_search": 2875
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 8,
+    "llm_calls": 4,
+    "wall_ms": 25953,
+    "fix_correct": 0,
+    "wrong_reuse": 1
+  },
+  "T-017": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-017",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-005",
+      "Ecad11ffe-003"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-005"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 309,
+      "context_search": 2474
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 17,
+    "llm_calls": 8,
+    "wall_ms": 45285,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-018": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-007",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-007",
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-004"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 400,
+      "context_search": 2512
+    },
+    "source_ticket_id": "T-007",
+    "learned_by": "human",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 24868,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-019": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-009",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-009",
+    "returned_ids": [
+      "Ecad11ffe-009",
+      "Ecad11ffe-003",
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-006",
+      "Ecad11ffe-005",
+      "Ecad11ffe-008",
+      "Ecad11ffe-001",
+      "Ecad11ffe-004",
+      "Ecad11ffe-015",
+      "Ecad11ffe-017"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-009"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 286,
+      "context_search": 2491
+    },
+    "source_ticket_id": "T-009",
+    "learned_by": "specialist",
+    "tool_steps": 7,
+    "llm_calls": 4,
+    "wall_ms": 22665,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-020": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-010",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-010",
+    "returned_ids": [
+      "Ecad11ffe-010",
+      "Ecad11ffe-007",
+      "Ecad11ffe-008"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-010"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 294,
+      "context_search": 2322
+    },
+    "source_ticket_id": "T-010",
+    "learned_by": "resolver_eu",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 24328,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-021": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-021",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-008",
+      "Ecad11ffe-001",
+      "Ecad11ffe-003",
+      "Ecad11ffe-009",
+      "Ecad11ffe-016",
+      "Ecad11ffe-015",
+      "Ecad11ffe-005",
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-006",
+      "Ecad11ffe-010",
+      "Ecad11ffe-004"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-008",
+      "Ecad11ffe-001",
+      "Ecad11ffe-016"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 412,
+      "context_search": 2656
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 7,
+    "llm_calls": 4,
+    "wall_ms": 24139,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-022": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "rejected",
+    "fix_id": "Ecad11ffe-022",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 312,
+      "context_search": 2518
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 10,
+    "wall_ms": 35284,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-023": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-003",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-003",
+    "returned_ids": [
+      "Ecad11ffe-003",
+      "Ecad11ffe-007",
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-009",
+      "Ecad11ffe-005"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-003"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 309,
+      "context_search": 2837
+    },
+    "source_ticket_id": "T-003",
+    "learned_by": "resolver_eu",
+    "tool_steps": 7,
+    "llm_calls": 5,
+    "wall_ms": 21741,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-024": {
+    "route": "resolver>specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-024",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-002"
+    ],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": "late",
+    "timings": {
+      "conversation_create": 307,
+      "context_search": 2425
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 11,
+    "llm_calls": 4,
+    "wall_ms": 27887,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-025": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-005",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-005",
+    "returned_ids": [
+      "Ecad11ffe-005",
+      "Ecad11ffe-007"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-005"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 310,
+      "context_search": 2497
+    },
+    "source_ticket_id": "T-005",
+    "learned_by": "specialist",
+    "tool_steps": 7,
+    "llm_calls": 4,
+    "wall_ms": 22834,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-026": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-026",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-006",
+      "Ecad11ffe-017",
+      "Ecad11ffe-011",
+      "Ecad11ffe-005",
+      "Ecad11ffe-003",
+      "Ecad11ffe-015",
+      "Ecad11ffe-016",
+      "Ecad11ffe-022",
+      "Ecad11ffe-008",
+      "Ecad11ffe-001",
+      "Ecad11ffe-021",
+      "Ecad11ffe-013"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-003"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 339,
+      "context_search": 2282
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 8,
+    "llm_calls": 6,
+    "wall_ms": 24278,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-027": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-027",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-011"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-011"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 342,
+      "context_search": 3973
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 9,
+    "wall_ms": 36133,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-028": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-006",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-006",
+    "returned_ids": [
+      "Ecad11ffe-006",
+      "Ecad11ffe-026",
+      "Ecad11ffe-017",
+      "Ecad11ffe-003",
+      "Ecad11ffe-011",
+      "Ecad11ffe-009",
+      "Ecad11ffe-002",
+      "Ecad11ffe-013",
+      "Ecad11ffe-001",
+      "Ecad11ffe-005",
+      "Ecad11ffe-016",
+      "Ecad11ffe-024",
+      "Ecad11ffe-022"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-006",
+      "Ecad11ffe-017"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 323,
+      "context_search": 3180
+    },
+    "source_ticket_id": "T-006",
+    "learned_by": "human",
+    "tool_steps": 6,
+    "llm_calls": 4,
+    "wall_ms": 24884,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-029": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-007",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-007",
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-022"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 297,
+      "context_search": 2274
+    },
+    "source_ticket_id": "T-007",
+    "learned_by": "human",
+    "tool_steps": 4,
+    "llm_calls": 3,
+    "wall_ms": 17718,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-030": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-009",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-009",
+    "returned_ids": [
+      "Ecad11ffe-009",
+      "Ecad11ffe-027",
+      "Ecad11ffe-003",
+      "Ecad11ffe-004",
+      "Ecad11ffe-008",
+      "Ecad11ffe-024",
+      "Ecad11ffe-015",
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-005"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-009"
+    ],
+    "withheld": {
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 300,
+      "context_search": 2388
+    },
+    "source_ticket_id": "T-009",
+    "learned_by": "specialist",
+    "tool_steps": 7,
+    "llm_calls": 4,
+    "wall_ms": 25557,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-031": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-010",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-010",
+    "returned_ids": [
+      "Ecad11ffe-010",
+      "Ecad11ffe-007",
+      "Ecad11ffe-016",
+      "Ecad11ffe-008",
+      "Ecad11ffe-005",
+      "Ecad11ffe-021",
+      "Ecad11ffe-015",
+      "Ecad11ffe-004",
+      "Ecad11ffe-001",
+      "Ecad11ffe-027",
+      "Ecad11ffe-013",
+      "Ecad11ffe-011",
+      "Ecad11ffe-024"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-010"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 353,
+      "context_search": 2716
+    },
+    "source_ticket_id": "T-010",
+    "learned_by": "resolver_eu",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 21493,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-032": {
+    "route": "resolver>specialist",
+    "agent_id": "specialist",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-032",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-005",
+      "Ecad11ffe-013",
+      "Ecad11ffe-009",
+      "Ecad11ffe-003",
+      "Ecad11ffe-006",
+      "Ecad11ffe-002",
+      "Ecad11ffe-004",
+      "Ecad11ffe-024",
+      "Ecad11ffe-008",
+      "Ecad11ffe-016",
+      "Ecad11ffe-001"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-005"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 301,
+      "context_search": 2882
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 9,
+    "wall_ms": 47746,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-033": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-033",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-002",
+      "Ecad11ffe-024",
+      "Ecad11ffe-013",
+      "Ecad11ffe-022"
+    ],
+    "shown_ids": [],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": "misfiled",
+    "timings": {
+      "conversation_create": 313,
+      "context_search": 2450
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 11,
+    "llm_calls": 4,
+    "wall_ms": 24668,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-034": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-034",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-011",
+      "Ecad11ffe-007",
+      "Ecad11ffe-006",
+      "Ecad11ffe-016",
+      "Ecad11ffe-008"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-011"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 289,
+      "context_search": 2176
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 10,
+    "wall_ms": 38951,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-035": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-022",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-022",
+    "returned_ids": [
+      "Ecad11ffe-022",
+      "Ecad11ffe-007",
+      "Ecad11ffe-005",
+      "Ecad11ffe-004"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-022"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 378,
+      "context_search": 2512
+    },
+    "source_ticket_id": "T-022",
+    "learned_by": "human",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 29053,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-036": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-004",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-004",
+    "returned_ids": [
+      "Ecad11ffe-007",
+      "Ecad11ffe-004"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-004"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 302,
+      "context_search": 2436
+    },
+    "source_ticket_id": "T-004",
+    "learned_by": "human",
+    "tool_steps": 5,
+    "llm_calls": 4,
+    "wall_ms": 22080,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-037": {
+    "route": "specialist",
+    "agent_id": "specialist",
+    "status": "rejected",
+    "fix_id": "Ecad11ffe-037",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 335,
+      "context_search": 2258
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 20,
+    "llm_calls": 9,
+    "wall_ms": 31664,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-038": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-038",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-007"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 296,
+      "context_search": 2218
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 8,
+    "llm_calls": 4,
+    "wall_ms": 20219,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-039": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-010",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-010",
+    "returned_ids": [
+      "Ecad11ffe-010",
+      "Ecad11ffe-038",
+      "Ecad11ffe-005"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-010"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 315,
+      "context_search": 2325
+    },
+    "source_ticket_id": "T-010",
+    "learned_by": "resolver_eu",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 23747,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-040": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-040",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-006",
+      "Ecad11ffe-026",
+      "Ecad11ffe-017",
+      "Ecad11ffe-003",
+      "Ecad11ffe-011",
+      "Ecad11ffe-002",
+      "Ecad11ffe-013",
+      "Ecad11ffe-009",
+      "Ecad11ffe-022",
+      "Ecad11ffe-005",
+      "Ecad11ffe-038"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-006",
+      "Ecad11ffe-017"
+    ],
+    "withheld": {
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 735,
+      "context_search": 2776
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 7,
+    "llm_calls": 4,
+    "wall_ms": 24192,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-041": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-009",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-009",
+    "returned_ids": [
+      "Ecad11ffe-009",
+      "Ecad11ffe-037",
+      "Ecad11ffe-003",
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-006",
+      "Ecad11ffe-027",
+      "Ecad11ffe-038",
+      "Ecad11ffe-024"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-009"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 579,
+      "context_search": 3245
+    },
+    "source_ticket_id": "T-009",
+    "learned_by": "specialist",
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 25127,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-042": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-042",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-010",
+      "Ecad11ffe-038",
+      "Ecad11ffe-007",
+      "Ecad11ffe-016",
+      "Ecad11ffe-005",
+      "Ecad11ffe-027",
+      "Ecad11ffe-032",
+      "Ecad11ffe-034",
+      "Ecad11ffe-011",
+      "Ecad11ffe-004",
+      "Ecad11ffe-008",
+      "Ecad11ffe-001",
+      "Ecad11ffe-013",
+      "Ecad11ffe-015"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-010"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 348,
+      "context_search": 2535
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 8,
+    "llm_calls": 5,
+    "wall_ms": 23672,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-043": {
+    "route": "resolver",
+    "agent_id": "resolver_eu",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-007",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-007",
+    "returned_ids": [
+      "Ecad11ffe-007"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-007"
+    ],
+    "withheld": {},
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 407,
+      "context_search": 2381
+    },
+    "source_ticket_id": "T-007",
+    "learned_by": "human",
+    "tool_steps": 8,
+    "llm_calls": 6,
+    "wall_ms": 25507,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  },
+  "T-044": {
+    "route": "resolver>specialist",
+    "agent_id": "specialist",
+    "status": "escalated",
+    "fix_id": "Ecad11ffe-044",
+    "stage": "done",
+    "cited_fix_id": null,
+    "returned_ids": [
+      "Ecad11ffe-013",
+      "Ecad11ffe-002",
+      "Ecad11ffe-024",
+      "Ecad11ffe-022",
+      "Ecad11ffe-011",
+      "Ecad11ffe-038"
+    ],
+    "shown_ids": [],
+    "withheld": {},
+    "inventory_kind": "late",
+    "timings": {
+      "conversation_create": 392,
+      "context_search": 6162
+    },
+    "source_ticket_id": null,
+    "learned_by": null,
+    "tool_steps": 11,
+    "llm_calls": 5,
+    "wall_ms": 31358,
+    "fix_correct": 0,
+    "wrong_reuse": 0
+  },
+  "T-045": {
+    "route": "resolver",
+    "agent_id": "resolver_us",
+    "status": "approved",
+    "fix_id": "Ecad11ffe-005",
+    "stage": "done",
+    "cited_fix_id": "Ecad11ffe-005",
+    "returned_ids": [
+      "Ecad11ffe-032",
+      "Ecad11ffe-005",
+      "Ecad11ffe-013",
+      "Ecad11ffe-009",
+      "Ecad11ffe-003",
+      "Ecad11ffe-006",
+      "Ecad11ffe-004",
+      "Ecad11ffe-008",
+      "Ecad11ffe-002",
+      "Ecad11ffe-024",
+      "Ecad11ffe-016",
+      "Ecad11ffe-038"
+    ],
+    "shown_ids": [
+      "Ecad11ffe-032",
+      "Ecad11ffe-005"
+    ],
+    "withheld": {
+      "Ecad11ffe-013": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-002": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs.",
+      "Ecad11ffe-024": "Reuse only for a skipped sensor and an absent partition when the expected file arrived after timeout. Rule out this fix if the object path differs."
+    },
+    "inventory_kind": null,
+    "timings": {
+      "conversation_create": 327,
+      "context_search": 2849
+    },
+    "source_ticket_id": "T-005",
+    "learned_by": "specialist",
+    "tool_steps": 6,
+    "llm_calls": 5,
+    "wall_ms": 24596,
+    "fix_correct": 1,
+    "wrong_reuse": 0
+  }
+}

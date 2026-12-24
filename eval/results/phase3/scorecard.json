@@ -1,0 +1,152 @@
+{
+  "configuration": {
+    "model": "claude-haiku-5-5",
+    "price": {
+      "cache_read": 0.01,
+      "cache_write": 0.125,
+      "input": 0.1,
+      "output": 0.5
+    },
+    "sha256": {
+      "agents.py": "c5345290ea0eeb3ee8e20bbc9b6616767376f9c63c5cb220add24d8cc3ca49e1",
+      "data/fixtures/incidents.json": "3b192ee5bdac82ec8747944e277261b83af8b23ee0a396ce05bff25a28edda60",
+      "data/fixtures/world.json": "a2d84d99c5c93049ec2632e73ca13225e95626611cab93af11de7464f521c2ed",
+      "data/knowledge/guide-reruns-and-backfills.md": "4ad5cefb7e8350fa62838842fbcbcbd8ad170ff185b193635c602723f455f537",
+      "data/knowledge/pipeline-overview.md": "0e6df1c57295f741c2b280560f0445e5a90deb9d7ec3b0cd4e202192e26ac62c",
+      "data/knowledge/policy-sla-escalation.md": "2ab15101a23bc888c81ed867631d87210527308b33a8ae3cd3a6f0f59ebd7cfc",
+      "data/knowledge/runbook-credential-expiry.md": "cc05fe00f611cd683110c9a1ac2873ca2b5f766040d1d8b91d6f214d16639ca4",
+      "data/knowledge/runbook-data-quality-failure.md": "00e79792d7d88df72254e85bd617a93f03adc1e8e51f249eb5c03030259cbff9",
+      "data/knowledge/runbook-duplicate-load.md": "a31fd046d258bca3a3618e918ca6733554ea81c272dc52e612518656c30f8491",
+      "data/knowledge/runbook-late-or-missing-file.md": "b97db6553bf1c1029a8d0a191127f6f9e8e58e5a3a368ca47be5a8336b3b78be",
+      "data/knowledge/runbook-schema-mismatch.md": "3ada5ce2264c74d3f22717be815b82d2304da8f01f9f39bae6edd9632d6d33dc",
+      "data/knowledge/runbook-type-cast-failure.md": "f0092f84ebf3672f1ca65be10ef6fa69a6ebd8ad09d1a69219bd21441f8c266d",
+      "data/tickets/fixes.json": "a04aef21bc821840cb3084fc38e2aa0e5824b2c2f3cf54568ebc70a7928d0e60",
+      "data/tickets/holdouts.jsonl": "a11d0015a21c3992d5d8ac5fd4b03f684a70544ccdbd323fdd06899226357725",
+      "data/tickets/tickets.jsonl": "b9afdc72536757c577ff6bc9322fbd15146fa64421741ee008c4fa708883da22",
+      "eval/run.py": "eefd29e3bfed31c3f67d11bc84e6794b524dbe9303b80ff18f1ad5a2768b13c4",
+      "inventory.py": "98d3487e91995a0dd198be4ee78f535ec6ec1fa7903a455b68bed78379eba4a4",
+      "meko_client.py": "120fdb37185013baf001a529945d68864921cefd6437dc68816cae7a6e6b7608",
+      "orchestrator.py": "0211d69e2bf4b708257ec36076f9c94306850ecc02759e573f2f2e2fcff152ca",
+      "pipeline_sim.py": "8540b76c9f226eca917fb8e6e5310a709905c7d8a92bf3876f683b5d3ad051d7",
+      "store.py": "a4798cecbbf4dff23d3f032eec82531cc0834e4c29050e490a51b746f8b3579f",
+      "writeback.py": "648bb2f7233381de8851c817b2be9e06163fce0b30aa52bd69cee85245b86a40"
+    }
+  },
+  "runs": {
+    "none": "none-20261224T082659-6efecb76",
+    "kb": "kb-20261224T090700-6845809f",
+    "full": "full-20261224T094025-cad11ffe"
+  },
+  "metrics": [
+    {
+      "Configuration": "No Meko",
+      "Tickets": "First occurrence",
+      "Correct": "4/10",
+      "Mean s": 37.1,
+      "Median s": 33.7,
+      "P95 s": 54.9,
+      "Tokens": 59040,
+      "Steps": 17.5,
+      "Calls": 7.8,
+      "Model USD": 0.00549
+    },
+    {
+      "Configuration": "No Meko",
+      "Tickets": "Repeat",
+      "Correct": "10/28",
+      "Mean s": 57.2,
+      "Median s": 30.8,
+      "P95 s": 39.4,
+      "Tokens": 56054,
+      "Steps": 16.4,
+      "Calls": 7.9,
+      "Model USD": 0.0048
+    },
+    {
+      "Configuration": "No Meko",
+      "Tickets": "Look-alike",
+      "Correct": "4/7",
+      "Mean s": 28.8,
+      "Median s": 28.9,
+      "P95 s": 35.9,
+      "Tokens": 47865,
+      "Steps": 15.4,
+      "Calls": 6.7,
+      "Model USD": 0.00461
+    },
+    {
+      "Configuration": "Runbooks",
+      "Tickets": "First occurrence",
+      "Correct": "6/10",
+      "Mean s": 39.0,
+      "Median s": 36.0,
+      "P95 s": 58.6,
+      "Tokens": 52364,
+      "Steps": 14.1,
+      "Calls": 6.6,
+      "Model USD": 0.00529
+    },
+    {
+      "Configuration": "Runbooks",
+      "Tickets": "Repeat",
+      "Correct": "13/28",
+      "Mean s": 36.8,
+      "Median s": 32.3,
+      "P95 s": 66.4,
+      "Tokens": 50010,
+      "Steps": 13.3,
+      "Calls": 6.8,
+      "Model USD": 0.0046
+    },
+    {
+      "Configuration": "Runbooks",
+      "Tickets": "Look-alike",
+      "Correct": "5/7",
+      "Mean s": 28.9,
+      "Median s": 32.0,
+      "P95 s": 36.5,
+      "Tokens": 41048,
+      "Steps": 11.4,
+      "Calls": 5.7,
+      "Model USD": 0.00439
+    },
+    {
+      "Configuration": "Meko memory",
+      "Tickets": "First occurrence",
+      "Correct": "6/10",
+      "Mean s": 38.2,
+      "Median s": 38.1,
+      "P95 s": 57.8,
+      "Tokens": 51295,
+      "Steps": 13.1,
+      "Calls": 6.4,
+      "Model USD": 0.0054
+    },
+    {
+      "Configuration": "Meko memory",
+      "Tickets": "Repeat",
+      "Correct": "22/28",
+      "Mean s": 28.1,
+      "Median s": 25.5,
+      "P95 s": 43.1,
+      "Tokens": 39078,
+      "Steps": 10.2,
+      "Calls": 5.6,
+      "Model USD": 0.00407
+    },
+    {
+      "Configuration": "Meko memory",
+      "Tickets": "Look-alike",
+      "Correct": "6/7",
+      "Mean s": 27.0,
+      "Median s": 24.2,
+      "P95 s": 40.8,
+      "Tokens": 36708,
+      "Steps": 9.9,
+      "Calls": 5.1,
+      "Model USD": 0.0041
+    }
+  ],
+  "scoped": "0bec278fdb5f45c279014e211ce93ce56b27bf685921a155798c6255efb919a2",
+  "estimated_total_usd": 0.73431
+}

@@ -6,6 +6,7 @@
 Writes eval/results/report-<full run id>/: results.csv, summary.md and three PNG charts.
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -34,9 +35,28 @@ def pick_runs(store, given):
         latest = store.query("SELECT ticket_ids FROM runs WHERE arm = 'full' AND finished_at IS NOT NULL ORDER BY started_at DESC LIMIT 1")
         if not latest:
             sys.exit("no finished full run")
-        runs = [store.query("SELECT run_id FROM runs WHERE arm = ? AND ticket_ids = ? AND finished_at IS NOT NULL "
-                            "ORDER BY started_at DESC LIMIT 1", (arm, latest[0]["ticket_ids"]))[0]["run_id"] for arm in ARMS]
-    return {store.query("SELECT arm FROM runs WHERE run_id = ?", (r,))[0]["arm"]: r for r in runs}
+        runs = []
+        for arm in ARMS:
+            matches = store.query("SELECT run_id FROM runs WHERE arm = ? AND ticket_ids = ? AND finished_at IS NOT NULL "
+                                  "ORDER BY started_at DESC LIMIT 1", (arm, latest[0]["ticket_ids"]))
+            if not matches:
+                sys.exit(f"no completed {arm} comparison with the same tickets")
+            runs.append(matches[0]["run_id"])
+    if len(set(runs)) != 3 or len(runs) != 3:
+        sys.exit("provide three distinct completed run IDs")
+    records = store.query("SELECT * FROM runs WHERE run_id IN (?,?,?) AND finished_at IS NOT NULL", tuple(runs))
+    if {r["arm"] for r in records} != set(ARMS) or len({(r["ticket_ids"], r["model"]) for r in records}) != 1:
+        sys.exit("comparison requires completed none, kb and full runs with the same ordered tickets and model")
+    if store.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='run_configs'"):
+        configs = store.query("SELECT config FROM run_configs WHERE run_id IN (?,?,?)", tuple(runs))
+        if configs and (len(configs) != 3 or len({row["config"] for row in configs}) != 1):
+            sys.exit("benchmark configurations differ or provenance is incomplete")
+    for record in records:
+        rows = store.query("SELECT ticket_id,arm FROM ticket_results WHERE run_id=? ORDER BY rowid", (record["run_id"],))
+        if ([r["ticket_id"] for r in rows] != record["ticket_ids"].split(",")
+                or any(r["arm"] != record["arm"] for r in rows)):
+            sys.exit(f"results are incomplete or out of sequence for {record['run_id']}")
+    return {r["arm"]: r["run_id"] for r in records}
 
 
 def load(store, runs):
@@ -127,7 +147,7 @@ def markdown(df, t, runs):
     f = lambda kind, arm, col: t.loc[(kind, arm), col] if (kind, arm) in t.index else None  # noqa: E731
     lines = [f"# Results: {runs['full']}", "", "Runs: " + ", ".join(f"`{runs[a]}`" for a in ARMS if a in runs),
              f"Tickets: {df.ticket_id.nunique()} ({', '.join(f'{k} {int((df[df.arm == 'full'].kind == k).sum())}' for k in KINDS)})", ""]
-    if f("repeat", "full", "steps") is not None and f("repeat", "kb", "steps") is not None:
+    if f("repeat", "full", "steps") is not None and f("first", "full", "steps") is not None:
         lines += ["## Headline: repeat tickets", "",
                   "| | Meko memory against runbooks only | Meko memory against no Meko |", "|---|---|---|"]
         for col, name in [("correct", "Correct fixes"), ("steps", "Tool steps"), ("llm_calls", "LLM calls"), ("tokens_k", "Tokens"),
@@ -140,10 +160,20 @@ def markdown(df, t, runs):
             lines.append(f"| {name} | {cells[0]} | {cells[1]} |")
         lines += ["", f"Within the Meko arm, repeats against first-time: tool steps {change(f('repeat', 'full', 'steps'), f('first', 'full', 'steps'))}, "
                   f"tokens {change(f('repeat', 'full', 'tokens_k'), f('first', 'full', 'tokens_k'))}.", ""]
-    lines += ["## By ticket kind and arm", "", t.round(1).reset_index().to_markdown(index=False), ""]
+    latency = df.groupby(["arm", "kind"]).seconds.quantile([.5, .95]).unstack()
+    latency.columns = ["median seconds", "p95 seconds"]
+    lines += ["## By ticket kind and arm", "", t.round(1).reset_index().to_markdown(index=False), "",
+              "## Time to proposal", "", latency.round(2).reset_index().to_markdown(index=False), "",
+              "Timing excludes review and delivery. Costs are estimated model charges before evaluation judging.", ""]
     reuse = df[(df.arm == "full") & df.reused_fix_id.notna()][["ticket_id", "family", "kind", "agent_id", "reused_fix_id",
-                                                                "reused_from_agent", "cross_agent", "fix_correct", "wrong_reuse"]]
-    lines += [f"## Reused fixes in the Meko arm ({int(reuse.cross_agent.sum())} learned by another agent)", "",
+                                                                "reused_from_agent", "decision", "fix_correct", "wrong_reuse"]]
+    approved = reuse[reuse.decision == "approved"]
+    human = (approved.reused_from_agent == "human").sum()
+    same = (approved.reused_from_agent == approved.agent_id).sum()
+    lines += ["## Fix citations in the Meko arm", "",
+              f"{len(approved)} approved reuses from {len(reuse)} proposals citing a fix. "
+              f"{len(approved) - human - same} came from another agent, {human} from simulated reviewer corrections "
+              f"and {same} from the same agent.", "",
               reuse.to_markdown(index=False) if len(reuse) else "None.", "",
               "![Effort per ticket](effort_first_vs_repeat.png)", "", "![Correct fixes](correct_by_kind.png)", "",
               "![Tool steps per ticket](steps_by_ticket.png)", ""]
@@ -153,13 +183,24 @@ def markdown(df, t, runs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", help="comma-separated run ids (one per arm); default: the latest finished trio")
+    ap.add_argument("--database", type=Path, default=ROOT / "eval/results/store.db")
     args = ap.parse_args()
-    store = Store()
+    store = Store.readonly(args.database)
     runs = pick_runs(store, args.runs)
     df = load(store, runs)
     t = summary_table(df)
-    out = ROOT / "eval/results" / f"report-{runs['full']}"
+    out = args.database.parent / f"report-{runs['full']}"
     out.mkdir(parents=True, exist_ok=True)
+    if store.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='run_configs'"):
+        config = store.query("SELECT config FROM run_configs WHERE run_id=?", (runs["full"],))
+        if config:
+            manifest = {"runs": runs, **json.loads(config[0]["config"])}
+            if store.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retrieval_scope'"):
+                scoped = store.query("SELECT adapter_sha256 FROM retrieval_scope WHERE run_id=?", (runs["full"],))
+                if scoped:
+                    manifest["sha256"]["eval/scoped.py"] = scoped[0]["adapter_sha256"]
+                    manifest["retrieval_scope"] = "Only reviewed fix IDs in the current run, no conversation or observation text"
+            (out / "config.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     df.drop(columns=["judge_note"]).to_csv(out / "results.csv", index=False)
     charts(df, t, out)
     (out / "summary.md").write_text(markdown(df, t, runs), encoding="utf-8")

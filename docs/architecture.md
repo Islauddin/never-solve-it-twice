@@ -8,8 +8,8 @@ Status: built and evaluated (December 2026). Results are in the [README](../READ
 
 1. **Search before solving.** The first thing every ticket does is one Meko search. The orchestrator code makes the call, not the model, so it can't be skipped.
 2. **Nothing unapproved reaches shared memory.** Meko memory is visible to every agent as soon as it's written, so proposals wait in a local store until a reviewer decides. Only then does Meko get a memory (a new approved fix, or the person's fix), the RCA report and the conversation turn.
-3. **Every reuse is attributable.** Each fix has a `fix_id`, carried in memory metadata and text, in the conversation turn and in the results table, so a reused fix traces back to the agent or person that learned it.
-4. **The comparison is fair.** All arms run the same model, prompts, effort levels, tools and ticket order. Only the context source changes.
+3. **Every reuse is attributable.** Before triage, a fix must match a Meko search hit and a reviewed local record in the same datapack. We match the source run, ticket, author, family, memory ID and exact text. The desk excludes ambiguous IDs, promoted fixes and fixes from the current ticket. The final handler can only cite an eligible fix supplied in full to that handler. A failed check blocks approval.
+4. **Compare the same tickets.** All arms share the model, effort settings, tools and ticket order. Context and routing differ. The historical reports predate the stricter source checks and simulator repairs.
 
 ## 2. Components
 
@@ -34,16 +34,26 @@ data/tickets/tickets.jsonl ──► orchestrator ──► Meko context_search 
 
 | Component | Kind | Role |
 |---|---|---|
-| `orchestrator` | code ([orchestrator.py](../orchestrator.py)) | Runs one ticket end to end; makes every Meko call; times and counts everything |
-| `triage` | LLM | Classifies the ticket (incident family, error signature, severity), sees every saved fix Meko returned in short form (signature and lesson), and says which apply and where to route |
+| `orchestrator` | code ([orchestrator.py](../orchestrator.py)) | Runs the ticket, checks sources, records the decision and delegates delivery to [writeback.py](../writeback.py) |
+| `triage` | LLM | Classifies the ticket, sees eligible fixes in short form and proposes a route |
 | `resolver_eu`, `resolver_us` | LLM + tools | Two shifts of the same resolver. Diagnoses with the simulated pipeline tools (14-step budget, 8 when checking a known fix) and proposes a fix, citing any reused `fix_id`. Tickets go to a shift by their timestamp, so repeats often land on the *other* resolver: the cross-agent reuse the challenge asks for |
 | `specialist` | LLM + tools | Novel tickets, and known-fix checks that came back negative: a 20-step budget and higher effort. Escalates when the policy requires it |
 | reviewer | Streamlit page ([app/approve.py](../app/approve.py)) | Approve the proposal, reject it and give the right fix, or record what another team did after an escalation. In evaluations a judge model stands in (§6) |
 | curator | code (`Desk.decide`) | Turns a decision into Meko writes. A correct reuse is counted locally (`fixes.times_reused`), not written again: `memory_add` never de-duplicates |
-| store | SQLite ([store.py](../store.py)), `eval/results/store.db` | Runs, proposals, decisions, learned fixes, per-ticket metrics (§5). The SQL is portable, for Meko's Postgres (AMP) once it's available to us (§8) |
+| store | SQLite ([store.py](../store.py)), `eval/results/store.db` | Runs, proposals, decisions, learned fixes, metrics and delivery progress (§5) |
 | simulated pipeline | code ([pipeline_sim.py](../pipeline_sim.py)) | 15 read-only tools (`get_dag_run`, `get_task_log`, `get_dag_config`, `get_job_error`, `get_table_schema`, `read_gcs_object`, `get_source_columns`, `sample_values`, `get_partition_stats`, `list_gcs_objects`, `get_quota_usage`, `get_dq_results`, `get_credential_status`, `get_connection_status`, `get_erp_job_history`). They answer from `data/fixtures/world.json`, with the ticket's incident overrides from `incidents.json`; the contract is in [data/README.md](../data/README.md). Each call counts as a tool step. A first-time diagnosis has to explore; a reused fix only needs confirming |
 
 ## 3. Ticket flow
+
+### Inventory evidence and exceptions
+
+The full desk runs [inventory checks](../inventory.py) after Meko search for visible inventory or stock symptoms. The checker gets the subject, body, creation timestamp and the simulator's read-only interface. It matches a successful ERP export to a date mentioned in the report, checks the DAG configuration and skipped tasks, verifies the raw partition is absent and compares the single matching landing object with the sensor path and deadline. Missing evidence, conflicting timestamps, duplicate objects and ambiguous matches require investigation.
+
+The two supported conditions are defined in code. The remedy, author and source come from a reviewed decision. On a new decision the desk adds the observed condition to the approved memory and records any earlier late-file IDs excluded by a folder exception. The local `proposal_checks` row preserves evidence, exclusions, separate conversation and search timings, and any approval block. A retrieved hit must match both the original local review and the new observation. Older inventory fixes without a reviewed condition cannot use the shortcut.
+
+A match goes to the shift resolver as one adaptation request with current evidence and one approved source. A weak or missing citation, low confidence or an apparent timeout extension for a folder mismatch sends the ticket to the specialist. The desk suppresses previous conversations and extracted observations for this path so that excluded remedies cannot return through the brief. The action check uses text patterns and can miss paraphrases. Review remains required. The [dashboard](phase-2-demo.md) separates historical replay from the current simulator and live decisions.
+
+### General flow
 
 ```mermaid
 sequenceDiagram
@@ -81,7 +91,7 @@ sequenceDiagram
 
 The `kb` arm runs the same flow with `knowledgebase_search` in place of `context_search` and makes no writes; the `none` arm calls no Meko at all.
 
-Turns are logged **after** the decision, so conversation history only holds decided outcomes; a rejected proposal is logged with the person's fix. The ticket goes in the turn's `input` and the proposal in its `output`. Meko extracts memories only from a turn's `input`, so a proposal can never become a memory that way, only through `memory_add` after the decision.
+Turns are logged **after** the decision. The ticket goes in the turn's `input` and the reviewed outcome in its `output`. Rejected actions remain in the RCA as an explicitly labeled proposal. The conversation records the correction. A live correction uses the reviewer's fields. A blank lesson repeats their fix verbatim. The evaluation runner alone loads the reference solutions and marks simulated reviews in metadata.
 
 ## 4. How each Meko feature is used
 
@@ -90,14 +100,14 @@ Turns are logged **after** the decision, so conversation history only holds deci
 | Datapack | One per evaluation (§6); `pipeline-support` is the dev sandbox | Free plan: 5 datapacks |
 | Knowledge base | 9 docs: pipeline overview, 6 runbooks, SLA and escalation policy, re-run guide | Uploaded through a presigned S3 URL and indexed, once per datapack |
 | `context_search` | First call on every ticket: memory, knowledge base and past conversations at once, `limit=25`, `conversation_hit_distance=0.5` | `match_quality` and the top memory score are logged per ticket |
-| Memory (`memory_add`) | One memory per new approved fix or person's fix, with `metadata = {fix_id, family, ticket_id, approved_by, run_id}`; text `Fix <fix_id> (<family>): <signature>. Lesson: ... This case: ...` | `agent_id` = whoever learned it (`resolver_eu`, `resolver_us`, `specialist` or `human`) |
+| Memory (`memory_add`) | One memory per reviewed new fix, with `fix_id`, `family`, `ticket_id`, `proposal_id`, `run_id`, `approved_by`, `reviewer_type` and `source` in metadata | `source` distinguishes agent proposals, live corrections and simulated corrections |
 | Memory Meko extracts itself | Observations Meko draws from logged tickets | Passed to agents as background (at most 3), never as fixes |
 | Learnings → collective memory (`memory_promote`) | After a measured run, fixes that were reused and approved again are promoted ([eval/promote.py](../eval/promote.py)) | A promoted fix leaves the agents' recall in that datapack (§8), so never during a run |
 | Conversations | One per ticket, one turn per decision, with `plan` and `reasoning` | Also a recall channel: similar earlier tickets come back in `context_search` |
 | Artifacts (`artifact_put`) | An RCA report (`rca-<ticket>.md`) for every decided ticket | |
 | Decision traces (REST) | `GET .../messages/{id}/decision-trace` on the approval page: the memory and KB hits behind a turn, with the applied fix marked | Proves which fix an agent reused |
 | `track_token_usage` | The ticket's LLM tokens, recorded against its logged turn | Meko's own `token_savings` figures are flat estimates, so ours come from the LLM usage payloads |
-| Self-learning (`selflearning_*`) | Not used yet | |
+| Self-learning (`selflearning_*`) | Dashboard loads status, recent weak queries and shortfalls for a selected datapack. | Explicit verification is limited to live demo datapacks. See [the demo walkthrough](phase-2-demo.md). |
 | Postgres (AMP) | Not available to us: its REST endpoints return 404 (§8) | The store keeps to portable SQL |
 
 ### Meko behaviour this design relies on (verified 2026-12-16)
@@ -110,15 +120,27 @@ Turns are logged **after** the decision, so conversation history only holds deci
 
 ## 5. Data model
 
-SQLite, in `eval/results/store.db`. The SQL is kept to what Postgres also accepts.
+SQLite in `eval/results/store.db`. Existing stores gain two tables on opening. Historical proposals retain their original IDs and have no reconstructed audit rows.
 
 | Table | Key columns |
 |---|---|
 | `runs` | `run_id`, `arm`, `datapack_id`, `model`, `ticket_ids`, `started_at`, `finished_at` |
 | `proposals` | `proposal_id`, `run_id`, `ticket_id`, `agent_id`, `triage`, `proposal`, `conversation_id`, `route`, `reused_fix_id`, `confidence`, `status` (pending, approved, rejected, escalated) |
 | `decisions` | `proposal_id`, `decided_by`, `decision`, `fix_text` (the person's fix), `note`, `decided_at` |
+| `proposal_context` | `proposal_id`, `datapack_id`, `returned_ids`, `shown_ids`, `cited_fix_id`, `source_run_id`, `source_memory_id` |
+| `writebacks` | `proposal_id`, `stage`, `fix_id`, frozen delivery `payload`, Meko `message_id` |
 | `fixes` | `run_id`, `fix_id`, `fix_key`, `family`, `source_ticket_id`, `learned_by`, `memory_id`, `text`, `times_reused`, `promoted` |
 | `ticket_results` | one row per ticket per run (§6 metrics) |
+
+### Recovering a decision
+
+Each live attempt has a unique run ID. Changing the ticket or datapack clears the active form. SQLite serializes reviewers with `BEGIN IMMEDIATE` and commits the decision, reuse increment, outbound payload and any evaluation metrics together. The network calls happen after commit. A second submission can resume the original outcome. It cannot replace it.
+
+For an interrupted live review, select the original datapack and use **Resume saved decision**. For a benchmark, use `python eval/run.py --resume-run <run-id>` with the same code, model, dataset and budget. This resumes one arm and counts prior tickets toward the budget. A recorded ticket skips diagnosis and grading. The [Meko MCP reference](https://docs.mekodata.ai/reference/mcp-server/) describes the message seed. Replays use the proposal ID as that seed and resend identical artifact bytes.
+
+After a lost memory acknowledgement, recovery searches the originating conversation for the exact proposal and content. It stops if the result is ambiguous or still missing. Token tracking has no automatic retry after a lost acknowledgement. **Stop concurrent retries and check the Meko conversation, memory and trace first.** A missing search hit alone cannot prove a write failed.
+
+Only after confirming the remote state, run `python writeback.py --proposal <proposal-id> --confirmed <state>`. Use `usage-recorded` to acknowledge recorded telemetry, or `usage-absent` or `memory-absent` to permit another attempt for a confirmed missing operation. The command changes only the matching local checkpoint. Resume the original operation as above. If unsure, leave the checkpoint unchanged.
 
 ## 6. Evaluation
 
@@ -130,7 +152,7 @@ SQLite, in `eval/results/store.db`. The SQL is kept to what Postgres also accept
 | `kb` | `knowledgebase_search` only, no writes | **Baseline**: a classic RAG support bot with memory off |
 | `full` | `context_search` plus write-back | The system |
 
-The headline is `kb` against `full`, which isolates what shared memory adds on top of runbooks. `none` shows what the runbooks alone are worth.
+The headline compares `kb` with `full`. It measures the combined effect of shared memory, conversation retrieval and routing. The `none` arm provides a baseline without runbooks.
 
 **Clean state.** Each evaluation creates a fresh datapack (`datapack_create`) named `nsit-eval-<YYYYMMDD>-<4 hex>` (names are unique across the whole platform, hence the random suffix), uploads `data/knowledge/` and waits until every file is indexed. The arms run in the order `none`, `kb`, `full`; `kb` only reads, so `full` starts from an empty memory. The datapack is kept afterwards as evidence and for the demo. Forking isn't scriptable (the fork endpoints refuse API keys), and memory and conversation history can't be reliably cleared in place.
 
@@ -153,9 +175,9 @@ The headline is `kb` against `full`, which isolates what shared memory adds on t
 | `llm_calls`, `tool_steps`, `meko_calls` | Messages API requests, simulated pipeline tool calls, Meko calls |
 | `cost_usd`, `judge_cost_usd` | Priced from the usage payloads |
 | `route` | `resolver`, `specialist`, or `resolver>specialist` (the known-fix check handed over) |
-| `reused_fix_id`, `reused_from_agent`, `cross_agent` | Which fix was applied, who learned it, and whether that was a different agent or a person |
+| `reused_fix_id`, `reused_from_agent`, `cross_agent` | Verified proposal citation and its author. Count a reuse only when `decision = 'approved'`. New runs set the cross-agent flag for approved transfers only. The report separates simulated corrections from agent transfers. |
 | `match_quality`, `top_memory_score` | From the ticket's search |
-| `fix_correct`, `wrong_reuse`, `escalated`, `decision` | From the judge; `wrong_reuse` = a reused fix whose root cause differs from the ticket's |
+| `fix_correct`, `wrong_reuse`, `escalated`, `decision` | A citation that fails source verification or cites a different root cause sets `wrong_reuse` and blocks approval regardless of the judge's verdict. |
 
 **Output:** `python eval/report.py` writes `eval/results/report-<full run id>/`: `results.csv`, `summary.md` (headline table for repeats, the table by ticket kind and arm, every reuse) and three charts (effort first-time against repeat; correct fixes by kind; tool steps per ticket in order).
 
@@ -177,7 +199,7 @@ The headline is `kb` against `full`, which isolates what shared memory adds on t
 |---|---|
 | **Postgres (AMP)** | The AMP REST endpoints return 404 for our datapacks, though the Free plan lists a 0.5 vCPU Postgres endpoint. To check: the Meko portal or Discord. Until then the store runs on SQLite with portable SQL |
 | Self-learning | Not used yet: `selflearning_status` and `query_log` could show search quality per ticket |
-| One run per arm | 27/28 and 23/28 correct repeats in two Meko-arm runs: within run-to-run variation (Fisher p = 0.19) |
+| One run per configuration | Two versions scored 27/28 and 23/28 correct repeats. Context selection changed between runs, so repeat each configuration before estimating variability. |
 
 ### Findings from the spikes and runs (newest first)
 

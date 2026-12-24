@@ -1,0 +1,2469 @@
+{
+  "run_id": "full-20261221T142907",
+  "tickets": {
+    "T-001": {
+      "memory_hits": 0,
+      "exact_matches": [],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-002": {
+      "memory_hits": 1,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 1,
+          "score": 0.3108416690425959
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-003": {
+      "memory_hits": 3,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 2,
+          "score": 0.5653465112878824
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 3,
+          "score": 0.450892971679107
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-004": {
+      "memory_hits": 5,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 3,
+          "score": 0.4296964409157016
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 4,
+          "score": 0.3905365440624037
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 5,
+          "score": 0.3609295959693748
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-005": {
+      "memory_hits": 7,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 2,
+          "score": 0.5437436198025247
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 5,
+          "score": 0.39803221400674416
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 6,
+          "score": 0.3549826383854858
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 7,
+          "score": 0.34712259217309305
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-006": {
+      "memory_hits": 9,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 2,
+          "score": 0.5963546083135217
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 3,
+          "score": 0.5659067372463474
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 4,
+          "score": 0.5387264063126641
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 5,
+          "score": 0.5225945901102509
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 6,
+          "score": 0.48892110155935375
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-007": {
+      "memory_hits": 11,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 3,
+          "score": 0.5724600536004586
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 5,
+          "score": 0.5126488053811395
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 6,
+          "score": 0.3874391542326939
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 9,
+          "score": 0.3213873786029653
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 10,
+          "score": 0.31068956011358484
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 11,
+          "score": 0.29068697172577207
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-008": {
+      "memory_hits": 13,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 4,
+          "score": 0.3802991641060274
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 6,
+          "score": 0.35831650212567356
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 7,
+          "score": 0.35441744645104034
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 9,
+          "score": 0.3431364655955953
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 10,
+          "score": 0.3404413271592225
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 11,
+          "score": 0.33338866062525296
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 13,
+          "score": 0.28575222266029454
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-009": {
+      "memory_hits": 14,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 3,
+          "score": 0.5839095553472348
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 4,
+          "score": 0.577657912011866
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 5,
+          "score": 0.5679609660145045
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 6,
+          "score": 0.5446488906823662
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 7,
+          "score": 0.5210712057272912
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 8,
+          "score": 0.5179926084104008
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 9,
+          "score": 0.5045336984731806
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-010": {
+      "memory_hits": 16,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 1,
+          "score": 0.5231257531049135
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 3,
+          "score": 0.49925157459351843
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 5,
+          "score": 0.4668639526558238
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 6,
+          "score": 0.4592205762550541
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 7,
+          "score": 0.4308221579378775
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 8,
+          "score": 0.41291968502418264
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 9,
+          "score": 0.4055801346731326
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 10,
+          "score": 0.401388451561709
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-011": {
+      "memory_hits": 18,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 6,
+          "score": 0.5496174469546249
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 8,
+          "score": 0.5167792558603991
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 9,
+          "score": 0.5042788403067842
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 12,
+          "score": 0.4540533673031345
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 13,
+          "score": 0.44175842103465013
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 14,
+          "score": 0.42053564165345303
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 15,
+          "score": 0.3617612753330717
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 16,
+          "score": 0.3387645511310837
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 17,
+          "score": 0.3363273588294171
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-012": {
+      "memory_hits": 20,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 2,
+          "score": 0.5787128128890727
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 4,
+          "score": 0.523031704694186
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 5,
+          "score": 0.49932357383780945
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 7,
+          "score": 0.4944468082143101
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 8,
+          "score": 0.4849202289880381
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 9,
+          "score": 0.48189222467347825
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 11,
+          "score": 0.47056816763688236
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 12,
+          "score": 0.4664419444737218
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 13,
+          "score": 0.44941201841189393
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 15,
+          "score": 0.4297806754199608
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-013": {
+      "memory_hits": 22,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 8,
+          "score": 0.45663504075342964
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 9,
+          "score": 0.44629052266383673
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 10,
+          "score": 0.4285750866227229
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 11,
+          "score": 0.41844229592240323
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 12,
+          "score": 0.4142606478934865
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 14,
+          "score": 0.36821202981943935
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 15,
+          "score": 0.34709213875056566
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 18,
+          "score": 0.3345442507019867
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 20,
+          "score": 0.32226884470569384
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 21,
+          "score": 0.30429214609970245
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 22,
+          "score": 0.24090951183283993
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-014": {
+      "memory_hits": 23,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 4,
+          "score": 0.6418895325382766
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 5,
+          "score": 0.641688115812559
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 6,
+          "score": 0.574130500525364
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 7,
+          "score": 0.5676598159096506
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 8,
+          "score": 0.5550731948812945
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 9,
+          "score": 0.5540542237640521
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 10,
+          "score": 0.5527897452388871
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 14,
+          "score": 0.4815509257392392
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 15,
+          "score": 0.48012439869103174
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 16,
+          "score": 0.47889048564151193
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 17,
+          "score": 0.47140995542132447
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-015": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 9,
+          "score": 0.48363506040932247
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 12,
+          "score": 0.43858884052542124
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 13,
+          "score": 0.4316552164775904
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 14,
+          "score": 0.4269667128240009
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 16,
+          "score": 0.4074188397500118
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 17,
+          "score": 0.37453962708455224
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 19,
+          "score": 0.35860049848056796
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 21,
+          "score": 0.35629768142081875
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 22,
+          "score": 0.35296018406014895
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 23,
+          "score": 0.32645162756951607
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 24,
+          "score": 0.3184932539288894
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 25,
+          "score": 0.3085823703247905
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-016": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 1,
+          "score": 0.6947921644538845
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 4,
+          "score": 0.5310180755368341
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 5,
+          "score": 0.5265405396166418
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 6,
+          "score": 0.5250289041706173
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 7,
+          "score": 0.5234361996442103
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 9,
+          "score": 0.4790992111668365
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 10,
+          "score": 0.4760849362157308
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 11,
+          "score": 0.469522671920673
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 12,
+          "score": 0.46767999510145886
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 14,
+          "score": 0.4588999370945517
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 19,
+          "score": 0.42281903202193694
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 25,
+          "score": 0.3501916209333201
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-017": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 16,
+          "score": 0.5006930636561612
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 17,
+          "score": 0.4954494304013062
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 18,
+          "score": 0.4949477304708967
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 19,
+          "score": 0.4917795090055874
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 20,
+          "score": 0.4592849000396435
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 21,
+          "score": 0.4520255372943428
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 22,
+          "score": 0.42934498971412693
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 24,
+          "score": 0.4126886892265692
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 25,
+          "score": 0.3821975960804955
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-018": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 12,
+          "score": 0.5532549055848536
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 13,
+          "score": 0.5497618401618961
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 15,
+          "score": 0.525528730245653
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 17,
+          "score": 0.3942373118214427
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 18,
+          "score": 0.3891363184067913
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 21,
+          "score": 0.36638146682393136
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 23,
+          "score": 0.33718896124053055
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 24,
+          "score": 0.33005216391302716
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 25,
+          "score": 0.328579516044911
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-019": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 5,
+          "score": 0.698178911411652
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 6,
+          "score": 0.5090384477423858
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 7,
+          "score": 0.4959558166388429
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 8,
+          "score": 0.4776004991614471
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 9,
+          "score": 0.45763023751791265
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 12,
+          "score": 0.4450813440743622
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 15,
+          "score": 0.4187604065231125
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 16,
+          "score": 0.4185519023306239
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 17,
+          "score": 0.41295731523465096
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 19,
+          "score": 0.39518662595076437
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 22,
+          "score": 0.3638153949541896
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 24,
+          "score": 0.3319057563458456
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-020": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 1,
+          "score": 0.7287217777152364
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 16,
+          "score": 0.48421646310349
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 18,
+          "score": 0.47309674346918706
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 19,
+          "score": 0.47273276457444313
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 20,
+          "score": 0.4384063703915013
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 23,
+          "score": 0.39149306703139686
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 25,
+          "score": 0.37050239937520435
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-021": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 6,
+          "score": 0.6445736938343575
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 8,
+          "score": 0.5748130423007592
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 10,
+          "score": 0.5353586302940893
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 11,
+          "score": 0.5327268742606547
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 12,
+          "score": 0.526833282128966
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 13,
+          "score": 0.5238810171781911
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 14,
+          "score": 0.5096587390352408
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 17,
+          "score": 0.4833540199903785
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 18,
+          "score": 0.47913248831820554
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 20,
+          "score": 0.45954989287926096
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 22,
+          "score": 0.44729206556639034
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 23,
+          "score": 0.43492810268789617
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-022": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 15,
+          "score": 0.5295446090207038
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 16,
+          "score": 0.5113740769023045
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 18,
+          "score": 0.5037093736371578
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 20,
+          "score": 0.43139060057578893
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 21,
+          "score": 0.39067559784394323
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 22,
+          "score": 0.3648936929453205
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-023": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 6,
+          "score": 0.6292051489577515
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 7,
+          "score": 0.6046816358152829
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 10,
+          "score": 0.5757892753785206
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 12,
+          "score": 0.535242690212675
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 20,
+          "score": 0.5019683075550827
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 22,
+          "score": 0.4758184635969134
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 23,
+          "score": 0.46344193246769105
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 24,
+          "score": 0.44766745194595514
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 25,
+          "score": 0.42633733923821016
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-024": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 5,
+          "score": 0.6178330454440425
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 24,
+          "score": 0.4850780849662324
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 25,
+          "score": 0.4796321169170965
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-025": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 11,
+          "score": 0.5809183223654404
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 16,
+          "score": 0.5616530030843981
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 19,
+          "score": 0.5320955722324874
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 21,
+          "score": 0.5131606820489034
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 24,
+          "score": 0.42190091741857305
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 25,
+          "score": 0.4056359423633644
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-026": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 2,
+          "score": 0.6380122575808926
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 6,
+          "score": 0.5642398143418712
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 7,
+          "score": 0.5446544927100146
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 8,
+          "score": 0.5307965362643179
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 9,
+          "score": 0.514094794046212
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 12,
+          "score": 0.4999654429709486
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 15,
+          "score": 0.47909937345720954
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 16,
+          "score": 0.47149279851651515
+        },
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 18,
+          "score": 0.4512636281010408
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 19,
+          "score": 0.4412760795887045
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 20,
+          "score": 0.4354528486417869
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 21,
+          "score": 0.42964461483545113
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 24,
+          "score": 0.40629083931945065
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-027": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 11,
+          "score": 0.46999809200313625
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 18,
+          "score": 0.43628098526090353
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 20,
+          "score": 0.41560387687478595
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-028": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 3,
+          "score": 0.7284366218512295
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 9,
+          "score": 0.6005787335479513
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 10,
+          "score": 0.599565927169314
+        },
+        {
+          "fix_id": "FIX-026",
+          "source": "T-026",
+          "rank": 11,
+          "score": 0.5814691746219773
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 14,
+          "score": 0.5574826000595446
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 15,
+          "score": 0.5485677156087163
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 16,
+          "score": 0.5435763403604494
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 18,
+          "score": 0.5302439890640065
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 20,
+          "score": 0.5191997126820167
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 21,
+          "score": 0.5135064681034787
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 22,
+          "score": 0.48570943636412367
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 23,
+          "score": 0.4856679957940845
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 25,
+          "score": 0.46520696079535995
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-029": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 4,
+          "score": 0.5990901044928928
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 9,
+          "score": 0.5236407118454953
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 11,
+          "score": 0.5035229068825545
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 12,
+          "score": 0.5020731701175639
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 21,
+          "score": 0.4388341389039635
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 23,
+          "score": 0.43397365226616125
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-030": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 1,
+          "score": 0.6324174570847617
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 3,
+          "score": 0.5548636067012785
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 9,
+          "score": 0.49581204958422587
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 11,
+          "score": 0.4660444671816176
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 12,
+          "score": 0.46380761529533676
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 14,
+          "score": 0.4588722936151225
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 16,
+          "score": 0.44838891997261965
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 18,
+          "score": 0.44246096305581994
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 20,
+          "score": 0.4269496502105722
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 21,
+          "score": 0.42344823699201206
+        },
+        {
+          "fix_id": "FIX-026",
+          "source": "T-026",
+          "rank": 22,
+          "score": 0.4228175223681727
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-031": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 2,
+          "score": 0.8361786687564234
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 4,
+          "score": 0.5176893810041721
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 5,
+          "score": 0.4977505854572932
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 7,
+          "score": 0.4938590654167546
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 8,
+          "score": 0.4807333623906709
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 10,
+          "score": 0.46336617002553226
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 12,
+          "score": 0.4538094982959482
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 13,
+          "score": 0.44017252731789924
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 14,
+          "score": 0.4398499192730114
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 16,
+          "score": 0.42290431959072605
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 17,
+          "score": 0.41548264544920444
+        },
+        {
+          "fix_id": "FIX-026",
+          "source": "T-026",
+          "rank": 20,
+          "score": 0.41031953538139065
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 22,
+          "score": 0.4068357098832873
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-032": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 10,
+          "score": 0.6478378358389245
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 11,
+          "score": 0.6343788281832038
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 12,
+          "score": 0.614948004170282
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 14,
+          "score": 0.584003797268011
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 15,
+          "score": 0.5753002242848636
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 16,
+          "score": 0.5725024852402333
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 19,
+          "score": 0.5521638117303532
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 20,
+          "score": 0.5503950182597434
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 22,
+          "score": 0.5368812779757568
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 23,
+          "score": 0.5292059988003017
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 25,
+          "score": 0.5127590789702674
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-033": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 6,
+          "score": 0.553155438127027
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 15,
+          "score": 0.4454871228478827
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 16,
+          "score": 0.42941681539121224
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 17,
+          "score": 0.42899658253300843
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 18,
+          "score": 0.428058850282502
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 21,
+          "score": 0.4212481421942418
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-034": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 8,
+          "score": 0.5174887147411269
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 16,
+          "score": 0.43179521698457224
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 20,
+          "score": 0.41986380293492
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 22,
+          "score": 0.40598589767446247
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 24,
+          "score": 0.39482484715202515
+        },
+        {
+          "fix_id": "FIX-033",
+          "source": "T-033",
+          "rank": 25,
+          "score": 0.3922598897847438
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-035": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 9,
+          "score": 0.5721619794041601
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 11,
+          "score": 0.5482656073653174
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 12,
+          "score": 0.5448825678044025
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 13,
+          "score": 0.5429549857873036
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 19,
+          "score": 0.46225531922068264
+        },
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 22,
+          "score": 0.45338814131841554
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-036": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 9,
+          "score": 0.5915537482806511
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 14,
+          "score": 0.5534730126265844
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 17,
+          "score": 0.5351086015477581
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 18,
+          "score": 0.5306302918658025
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-037": {
+      "memory_hits": 25,
+      "exact_matches": [],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-038": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 16,
+          "score": 0.513947003548866
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 20,
+          "score": 0.48489706906592356
+        },
+        {
+          "fix_id": "FIX-036",
+          "source": "T-036",
+          "rank": 22,
+          "score": 0.4759257618330013
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 23,
+          "score": 0.4748827213782285
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 25,
+          "score": 0.4498962287351781
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-039": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 3,
+          "score": 0.6581041094517044
+        },
+        {
+          "fix_id": "FIX-038",
+          "source": "T-038",
+          "rank": 14,
+          "score": 0.4533599985617831
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 18,
+          "score": 0.4250238583381991
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-040": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 4,
+          "score": 0.7114437309078111
+        },
+        {
+          "fix_id": "FIX-026",
+          "source": "T-026",
+          "rank": 12,
+          "score": 0.6039735306356918
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 13,
+          "score": 0.5898527361288078
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 15,
+          "score": 0.5658593735428401
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 18,
+          "score": 0.5230645999890481
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 19,
+          "score": 0.5154201455355872
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 22,
+          "score": 0.4936057455198166
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 23,
+          "score": 0.4798410156391334
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 25,
+          "score": 0.4685593400439896
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-041": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 10,
+          "score": 0.6743889605189848
+        },
+        {
+          "fix_id": "FIX-037",
+          "source": "T-037",
+          "rank": 11,
+          "score": 0.611786816010129
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 13,
+          "score": 0.5274415978752172
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 14,
+          "score": 0.5127469987924809
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 15,
+          "score": 0.5011841262775274
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 16,
+          "score": 0.47748303724236885
+        },
+        {
+          "fix_id": "FIX-012",
+          "source": "T-012",
+          "rank": 21,
+          "score": 0.456928596047367
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 22,
+          "score": 0.44684238146654964
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 23,
+          "score": 0.44677125082579827
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 24,
+          "score": 0.43653573074561636
+        },
+        {
+          "fix_id": "FIX-036",
+          "source": "T-036",
+          "rank": 25,
+          "score": 0.43505065997301484
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-042": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-010",
+          "source": "T-010",
+          "rank": 3,
+          "score": 0.6683011135478876
+        },
+        {
+          "fix_id": "FIX-038",
+          "source": "T-038",
+          "rank": 4,
+          "score": 0.5831522077157056
+        },
+        {
+          "fix_id": "FIX-027",
+          "source": "T-027",
+          "rank": 5,
+          "score": 0.5682937444229632
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 7,
+          "score": 0.5412686351552933
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 9,
+          "score": 0.5336787138935339
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 10,
+          "score": 0.5281741991753709
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 12,
+          "score": 0.5131178378100183
+        },
+        {
+          "fix_id": "FIX-036",
+          "source": "T-036",
+          "rank": 13,
+          "score": 0.5129515376644769
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 14,
+          "score": 0.5097527091158505
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 15,
+          "score": 0.5048501952417237
+        },
+        {
+          "fix_id": "FIX-033",
+          "source": "T-033",
+          "rank": 17,
+          "score": 0.4934938430904856
+        },
+        {
+          "fix_id": "FIX-032",
+          "source": "T-032",
+          "rank": 18,
+          "score": 0.49286888657749006
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 23,
+          "score": 0.4798327544097951
+        },
+        {
+          "fix_id": "FIX-006",
+          "source": "T-006",
+          "rank": 25,
+          "score": 0.47528486212985566
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-043": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-036",
+          "source": "T-036",
+          "rank": 14,
+          "score": 0.5670102345029887
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 16,
+          "score": 0.5516699058768698
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 21,
+          "score": 0.5314340265250799
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 23,
+          "score": 0.5207776931079667
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-044": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-038",
+          "source": "T-038",
+          "rank": 7,
+          "score": 0.4945586378005249
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 9,
+          "score": 0.4781574999787078
+        },
+        {
+          "fix_id": "FIX-033",
+          "source": "T-033",
+          "rank": 11,
+          "score": 0.46847619530993767
+        },
+        {
+          "fix_id": "FIX-011",
+          "source": "T-011",
+          "rank": 15,
+          "score": 0.4307384643559147
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 18,
+          "score": 0.4088532683479149
+        }
+      ],
+      "searches": {
+        "knowledgebase_search": "ok",
+        "memory_search": "ok",
+        "conversation_search": "ok"
+      }
+    },
+    "T-045": {
+      "memory_hits": 25,
+      "exact_matches": [
+        {
+          "fix_id": "FIX-014",
+          "source": "T-014",
+          "rank": 8,
+          "score": 0.6905844182918279
+        },
+        {
+          "fix_id": "FIX-032",
+          "source": "T-032",
+          "rank": 11,
+          "score": 0.6651724210654774
+        },
+        {
+          "fix_id": "FIX-005",
+          "source": "T-005",
+          "rank": 14,
+          "score": 0.6419776704251648
+        },
+        {
+          "fix_id": "FIX-004",
+          "source": "T-004",
+          "rank": 15,
+          "score": 0.6227377265926038
+        },
+        {
+          "fix_id": "FIX-036",
+          "source": "T-036",
+          "rank": 16,
+          "score": 0.5744816567817186
+        },
+        {
+          "fix_id": "FIX-022",
+          "source": "T-022",
+          "rank": 17,
+          "score": 0.5711516927893964
+        },
+        {
+          "fix_id": "FIX-002",
+          "source": "T-002",
+          "rank": 18,
+          "score": 0.5638811963824464
+        },
+        {
+          "fix_id": "FIX-003",
+          "source": "T-003",
+          "rank": 19,
+          "score": 0.5571397746580462
+        },
+        {
+          "fix_id": "FIX-007",
+          "source": "T-007",
+          "rank": 20,
+          "score": 0.5547433417873521
+        },
+        {
+          "fix_id": "FIX-009",
+          "source": "T-009",
+          "rank": 21,
+          "score": 0.5480170858140204
+        },
+        {
+          "fix_id": "FIX-001",
+          "source": "T-001",
+          "rank": 24,
+          "score": 0.5392969872308512
+        },
+        {
+          "fix_id": "FIX-021",
+          "source": "T-021",
+          "rank": 25,
+          "score": 0.5369186572754758
+        }
+      ],
+      "searches": {
+        "memory_search": "ok",
+        "knowledgebase_search": "ok",
+        "conversation_search": "ok"
+      }
+    }
+  }
+}
